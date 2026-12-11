@@ -1,6 +1,187 @@
 {
  "citacoes": [
   {
+   "t": "A vulnerabilidade é o berço da inovação, da criatividade e da mudança.",
+   "a": "Brené Brown, A Coragem de Ser Imperfeito",
+   "p": 1
+  },
+  {
+   "t": "Ser claro é ser gentil. Ser vago é ser indelicado.",
+   "a": "Brené Brown, A Coragem para Liderar",
+   "p": 1
+  },
+  {
+   "t": "A sociedade do desempenho produz sujeitos que exploram a si mesmos — e chamam isso de liberdade.",
+   "a": "Ideia de Sociedade do Cansaço, de Byung-Chul Han",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "O excesso de positividade e de estímulos cansa mais do que a falta: falta tempo para contemplar.",
+   "a": "Ideia de Sociedade do Cansaço, de Byung-Chul Han",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "A intuição vem primeiro; o raciocínio estratégico vem depois.",
+   "a": "Jonathan Haidt, A Mente Moralista",
+   "p": 1
+  },
+  {
+   "t": "Uma infância passada na tela troca o brincar livre pelo rolar infinito — e cobra seu preço em ansiedade.",
+   "a": "Ideia de A Geração Ansiosa, de Jonathan Haidt",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "A gente mira no amor e acerta na solidão.",
+   "a": "Ana Suy (título do livro de 2022)",
+   "p": 1
+  },
+  {
+   "t": "Amar é lidar com a falta: ninguém completa ninguém, e é aí que mora o encontro.",
+   "a": "Ideia da obra de Ana Suy",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Fale consigo mesmo como falaria com um amigo — de preferência pelo seu nome, na terceira pessoa.",
+   "a": "Ideia de A Voz na Sua Cabeça, de Ethan Kross",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Quem você é se define por aquilo pelo qual está disposto a lutar.",
+   "a": "Ideia de A Sutil Arte de Ligar o F*da-se, de Mark Manson",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Escolher com o que se importar é também escolher, conscientemente, o que deixar de lado.",
+   "a": "Ideia de A Sutil Arte de Ligar o F*da-se, de Mark Manson",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Criar é prestar atenção: a obra vai se revelando enquanto você trabalha nela, não antes.",
+   "a": "Ideia de O Ato Criativo, de Rick Rubin",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "As pessoas não compram o que você faz; compram por que você faz.",
+   "a": "Simon Sinek, Comece pelo Porquê",
+   "p": 1
+  },
+  {
+   "t": "Líderes comem por último: confiança nasce quando o líder protege o time antes de si.",
+   "a": "Ideia de Líderes se Servem por Último, de Simon Sinek",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "O vento apaga uma vela e aviva o fogo.",
+   "a": "Nassim Nicholas Taleb, Antifrágil",
+   "p": 1
+  },
+  {
+   "t": "Não pergunte só o que pode dar errado; prefira o que ganha com a desordem.",
+   "a": "Ideia de Antifrágil, de Nassim Nicholas Taleb",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "O primeiro princípio é não enganar a si mesmo — e você é a pessoa mais fácil de enganar.",
+   "a": "Richard Feynman, palestra ‘Cargo Cult Science’ (1974)",
+   "p": 1
+  },
+  {
+   "t": "O que eu não consigo criar, eu não entendo.",
+   "a": "Richard Feynman (anotado em seu quadro-negro)",
+   "p": 1
+  },
+  {
+   "t": "Talento conta, mas oportunidade, contexto e milhares de horas de prática deliberada contam mais.",
+   "a": "Ideia de Fora de Série, de Malcolm Gladwell",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Pequenas mudanças, no ponto certo, podem virar uma epidemia de efeitos.",
+   "a": "Ideia de O Ponto da Virada, de Malcolm Gladwell",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "A maioria das pessoas, no fundo, é bastante decente — e agir partindo disso costuma dar certo.",
+   "a": "Ideia de Humanidade, de Rutger Bregman",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Você nunca vai dar conta de tudo. A liberdade começa quando você aceita isso e escolhe o que deixar para trás.",
+   "a": "Ideia de Quatro Mil Semanas, de Oliver Burkeman",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Prazer e dor ficam na mesma balança: quanto mais estímulo, mais o cérebro pende para o outro lado.",
+   "a": "Ideia de Nação Dopamina, de Anna Lembke",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Todo hábito tem uma deixa, uma rotina e uma recompensa. Mude a rotina, mantenha a deixa e a recompensa.",
+   "a": "Ideia de O Poder do Hábito, de Charles Duhigg",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Os números podem enxergar o que a intuição dos especialistas não vê.",
+   "a": "Ideia de Moneyball, de Michael Lewis",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Introversão não é timidez: é de onde vem a energia — e a solitude alimenta ideias.",
+   "a": "Ideia de O Poder dos Quietos, de Susan Cain",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Discuta como se estivesse certo e ouça como se estivesse errado.",
+   "a": "Adam Grant",
+   "p": 1
+  },
+  {
+   "t": "Doadores que se protegem vão mais longe do que tomadores e do que doadores que se esgotam.",
+   "a": "Ideia de Dar e Receber, de Adam Grant",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "Nada na vida é tão importante quanto você pensa que é enquanto está pensando nisso.",
+   "a": "Daniel Kahneman, Rápido e Devagar",
+   "p": 1
+  },
+  {
+   "t": "Temos um sistema rápido e intuitivo e outro lento e deliberado — e confiamos demais no primeiro.",
+   "a": "Ideia de Rápido e Devagar, de Daniel Kahneman",
+   "ideia": true,
+   "p": 1
+  },
+  {
+   "t": "A cabeça pensa onde os pés pisam.",
+   "a": "Frase difundida por Frei Betto",
+   "p": 1
+  },
+  {
+   "t": "Na era da informação, o poder está nas redes: em quem conecta e em quem programa os fluxos.",
+   "a": "Ideia de A Sociedade em Rede, de Manuel Castells",
+   "ideia": true,
+   "p": 1
+  },
+  {
    "t": "Não é porque as coisas são difíceis que não ousamos; é porque não ousamos que elas são difíceis.",
    "a": "Sêneca, Cartas a Lucílio"
   },

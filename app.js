@@ -612,7 +612,10 @@ function mostrarInspiracao(avancar = true) {
   const n = +(ls.get('dash-insp-n') ?? 0);
   if (avancar) ls.set('dash-insp-n', n + 1);
   if (n % 2 === 0) {
-    const c = daHora(inspiracao.citacoes, 1);
+    // autores prioritários aparecem em cerca de 2 de cada 3 horas
+    const pri = inspiracao.citacoes.filter(x => x.p), outras = inspiracao.citacoes.filter(x => !x.p);
+    const hora = Math.floor(Date.now() / 3600e3);
+    const c = (hora % 3 !== 2 || !outras.length) && pri.length ? daHora(pri, 1) : daHora(outras, 5);
     el.innerHTML = `<span class="tipo">${c.ideia ? '💡 Ideia para levar' : 'Citação da hora'}</span>
       <blockquote class="${c.ideia ? 'ideia' : ''}">${esc(c.t)}</blockquote>
       <span class="autor">${esc(c.a)}</span>`;
