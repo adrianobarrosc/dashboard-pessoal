@@ -33,6 +33,20 @@ function relativo(iso) {
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const mesAno = d => cap(d.toLocaleDateString('pt-BR', { month: 'long' })) + ' de ' + d.getFullYear();
+// Ajusta o número de linhas dos textos marcados com data-fit ao espaço que sobra no card
+function encaixar(raiz = document) {
+  raiz.querySelectorAll('[data-fit]').forEach(el => {
+    el.style.webkitLineClamp = 'unset'; el.style.lineClamp = 'unset'; el.style.display = 'block';
+    const h = el.clientHeight, lh = parseFloat(getComputedStyle(el).lineHeight) || 19;
+    const n = Math.max(1, Math.floor((h + 1) / lh));
+    el.style.display = ''; el.style.webkitLineClamp = n; el.style.lineClamp = n;
+    const some = h < lh * 0.9;
+    el.style.visibility = some ? 'hidden' : '';
+    const rot = el.previousElementSibling;
+    if (rot?.classList.contains('viver-rot')) rot.style.visibility = some ? 'hidden' : '';
+  });
+}
+let encaixeT; addEventListener('resize', () => { clearTimeout(encaixeT); encaixeT = setTimeout(() => encaixar(), 150); });
 const fmtSeg = s => !isFinite(s) ? '0:00' : `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
 
 /* =========================================================
@@ -470,26 +484,26 @@ const capa = (it, tam = 'w500') => {
   const c = it.visual?.cover; if (!c) return '';
   return /^https?:/.test(c) ? c : SESSAO + c;
 };
-const ss = { itens: [], i: 0, t: null, pausado: false, catalogo: false, fundo: 0 };
+const ss = { itens: [], i: 0, t: null, pausado: false, fundo: 0 };
 const SS_DUR = 30000;
 async function carregarSessao() {
   try {
     const d = await pegarJSON(SESSAO + 'data.json', false);
     const todos = Object.entries(d.sources || {}).flatMap(([k, s]) => (s.items || []).map(it => ({ ...it, media: it.media || k })));
-    const limite = Date.now() - 30 * 864e5;
-    const novos = todos.filter(it => it.addedAt && Date.parse(it.addedAt) >= limite).sort((a, b) => b.addedAt.localeCompare(a.addedAt));
-    let lista;
-    if (novos.length) {
-      // intercala os tipos de mídia, mantendo os mais recentes primeiro
-      const grupos = {}; novos.forEach(it => (grupos[it.media] ||= []).push(it));
-      const ordem = Object.keys(grupos).sort((a, b) => grupos[b][0].addedAt.localeCompare(grupos[a][0].addedAt));
-      lista = [];
-      while (lista.length < 24 && ordem.some(g => grupos[g].length)) for (const g of ordem) if (grupos[g].length && lista.length < 24) lista.push(grupos[g].shift());
-      ss.catalogo = false;
-    } else {
-      lista = todos.filter(it => capa(it)).sort(() => Math.random() - .5).slice(0, 12);
-      ss.catalogo = true;
+    // 30 recém-adicionados: 8 filmes, 16 séries, 4 livros e 2 jogos (os mais recentes de cada tipo;
+    // se faltar título com data de entrada, completa com outros do catálogo daquele tipo)
+    const COTA = { filmes: 8, streaming: 16, leitura: 4, games: 2 };
+    const grupos = [];
+    for (const [media, n] of Object.entries(COTA)) {
+      const doTipo = todos.filter(it => it.media === media);
+      const novos = doTipo.filter(it => it.addedAt).sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, n);
+      const resto = doTipo.filter(it => !novos.includes(it) && capa(it)).sort(() => Math.random() - .5)
+        .slice(0, n - novos.length).map(it => ({ ...it, doCatalogo: true }));
+      grupos.push([...novos, ...resto]);
     }
+    // intercala os tipos proporcionalmente (uma série a cada ~2 slides, um jogo a cada ~15…)
+    const lista = grupos.flatMap(g => g.map((it, k) => ({ it, pos: (k + 0.5) / g.length })))
+      .sort((a, b) => a.pos - b.pos).map(x => x.it);
     ss.itens = lista; ss.i = 0;
     $('#ss-barras').innerHTML = lista.map(() => '<i><b></b></i>').join('');
     mostrarSessao(0);
@@ -506,11 +520,11 @@ function slideSessao(it) {
   return `<a class="ss" href="${SESSAO}?item=${encodeURIComponent(uid)}" target="_blank" rel="noopener">
     <div class="capa ${c ? '' : 'sem'}" ${c ? `style="background-image:url('${c.replace(/'/g, '%27')}')"` : ''}>${c ? '' : ICO[it.media] || '🎞️'}</div>
     <div class="info">
-      <span class="tipo">${ICO[it.media] || ''} ${KIND[it.media] || ''} · ${ss.catalogo ? 'do catálogo' : 'adicionado ' + relativo(it.addedAt)}</span>
+      <span class="tipo">${ICO[it.media] || ''} ${KIND[it.media] || ''} · ${it.doCatalogo || !it.addedAt ? 'do catálogo' : 'adicionado ' + relativo(it.addedAt)}</span>
       <h2>${esc(it.tmdb?.name && fold(it.tmdb.name) !== fold(it.title) && it.title.length > 60 ? it.tmdb.name : it.title)}</h2>
       ${meta.length ? `<div class="meta">${meta.map(esc).join(' · ')}</div>` : ''}
       ${it.genres?.length ? `<div class="gen">${it.genres.slice(0, 4).map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
-      ${sin ? `<p class="sin">${esc(sin)}</p>` : ''}
+      ${sin ? `<p class="sin" data-fit>${esc(sin)}</p>` : ''}
       ${onde.length ? `<div class="onde">Assinatura: ${onde.map(p => p.logo ? `<img src="${TMDB}w92${encodeURI(p.logo)}" alt="${esc(p.name)}" title="${esc(p.name)}">` : esc(p.name)).join('')}</div>` : ''}
     </div></a>`;
 }
@@ -523,6 +537,7 @@ function mostrarSessao(i) {
   novo.className = 'slide'; novo.innerHTML = slideSessao(it);
   palco.querySelector('.carregando')?.remove();
   palco.appendChild(novo);
+  encaixar(novo);
   requestAnimationFrame(() => requestAnimationFrame(() => novo.classList.add('on')));
   [...palco.children].slice(0, -1).forEach(v => { v.classList.remove('on'); setTimeout(() => v.remove(), 700); });
   // fundo desfocado com a capa
@@ -609,6 +624,10 @@ const SHOWS = [
   { id: 'spot-band', uri: 'spotify:show:4Z5CoK9UJq3ykgLbcBTQwP', nome: '123 Segundos — BandNews' },
 ];
 let spotifyPronto = false;
+document.querySelectorAll('.spot-abas button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.spot-abas button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.spots .spot').forEach(x => x.classList.toggle('on', x.id === b.dataset.s));
+});
 window.onSpotifyIframeApiReady = api => {
   spotifyPronto = true;
   for (const s of SHOWS) {
@@ -619,7 +638,7 @@ window.onSpotifyIframeApiReady = api => {
       ctl.addListener('playback_update', e => {
         const { isPaused, position, duration } = e.data || {};
         const noFim = duration > 0 && position >= duration - 1500;
-        if (!isPaused && !noFim && !tocando) { tocando = true; Som.tocou(s.id); }
+        if (!isPaused && !noFim && !tocando) { tocando = true; Som.tocou(s.id); document.querySelector(`.spot-abas [data-s="${s.id}"]`)?.click(); }
         else if (tocando && (isPaused || noFim)) { tocando = false; if (noFim) Som.terminou(s.id); }
       });
     });
@@ -652,9 +671,10 @@ async function carregarNoticias() {
         <h3>${esc(d.manchete?.titulo || '')}</h3><p>${esc(d.manchete?.linha_fina || '')}</p></a>
       <div class="not-giro">${itens.map((x, k) => `<a class="not-item ${k ? '' : 'on'}" href="${NOTICIAS}#${fold(x.secao)}" target="_blank" rel="noopener" style="text-decoration:none">
         <div class="fonte"><b>${esc(x.secao)}</b> · ${esc(x.newsletter || '')}</div>
-        <h4>${esc(x.titulo)}</h4><p>${esc((Array.isArray(x.paragrafos) ? x.paragrafos : [x.paragrafos]).join(' '))}</p></a>`).join('')}</div>
+        <h4>${esc(x.titulo)}</h4><p data-fit>${esc((Array.isArray(x.paragrafos) ? x.paragrafos : [x.paragrafos]).join(' '))}</p></a>`).join('')}</div>
       <div class="not-rodape"><div class="not-pontos">${itens.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div>
         <a class="link-ext" href="${NOTICIAS}" target="_blank" rel="noopener">Ler tudo ↗</a></div></div>`;
+    encaixar(el);
     let k = 0;
     clearInterval(notTimer);
     notTimer = setInterval(() => {
@@ -687,8 +707,9 @@ async function carregarHomilia() {
         <div><h3>${esc(h.celebracao || 'Liturgia do dia')}</h3><small>${esc([ehHoje ? '' : h.data_extenso, h.tempo, h.ano, h.cor && 'cor ' + h.cor].filter(Boolean).join(' · '))}</small></div></div>
       <div id="hom-player"></div>
       <div class="leit">${(h.leituras || []).map(l => `<span>${esc(l.tipo)} <b>${esc(l.ref)}</b></span>`).join('')}</div>
-      ${h.viver ? `<p class="viver"><em>Para viver hoje</em>${esc(h.viver)}</p>` : ''}
+      ${h.viver ? `<em class="viver-rot">Para viver hoje</em><p class="viver" data-fit>${esc(h.viver)}</p>` : ''}
       <a class="link-ext" href="${HOMILIA}" target="_blank" rel="noopener">Abrir a Homilia completa ↗</a></div>`;
+    encaixar(el);
     if (h.audio) criarPlayer($('#hom-player'), { id: 'homilia', src: HOMILIA + h.audio, titulo: 'Homilia · ' + (h.celebracao || 'Liturgia do dia'), artista: `${h.data_extenso || ''}${h.audio_duracao ? ' · ' + h.audio_duracao : ''}`, duracao: h.audio_duracao, capaUrl: HOMILIA + 'icon-512.png' });
     else $('#hom-player').innerHTML = '<p class="muted">O áudio de hoje ainda não está disponível.</p>';
   } catch (e) {
