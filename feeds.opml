@@ -31,7 +31,7 @@
             <outline type="rss" text="Tecnoblog" title="Tecnoblog" xmlUrl="http://feeds.feedburner.com/tecnoblog" htmlUrl="https://tecnoblog.net/"/>
             <outline type="rss" text="B9" title="B9" xmlUrl="http://feeds.feedburner.com/brainstorm9" htmlUrl="https://www.b9.com.br"/>
         </outline>
-        <outline text="Noticias" title="Noticias">
+        <outline text="Notícias" title="Notícias">
             <outline type="rss" text="Le Monde Diplomatique Brasil" title="Le Monde Diplomatique Brasil" xmlUrl="http://diplomatique.org.br/feed/" htmlUrl="https://diplomatique.org.br/"/>
             <outline type="rss" text="piauí" title="piauí" xmlUrl="http://piaui.folha.uol.com.br/feed/" htmlUrl="https://piaui.uol.com.br/"/>
             <outline type="rss" text="ICL Notícias" title="ICL Notícias" xmlUrl="https://iclnoticias.com.br/feed/" htmlUrl="https://iclnoticias.com.br"/>
@@ -43,7 +43,7 @@
             <outline type="rss" text="Lupa" title="Lupa" xmlUrl="http://piaui.folha.uol.com.br/lupa/feed/" htmlUrl="https://www.agencialupa.org/"/>
             <outline type="rss" text="Marco Zero" title="Marco Zero" xmlUrl="http://marcozero.org/feed/" htmlUrl="https://marcozero.org/"/>
         </outline>
-        <outline text="Terra Esportes" title="Terra Esportes">
+        <outline text="Esportes" title="Esportes">
             <outline type="rss" text="Terra Esportes" title="Terra Esportes" xmlUrl="http://esportes.terra.com.br/rss/Controller?channelid=2d19f517cd779310VgnVCM5000009ccceb0aRCRD&amp;ctName=atomo-noticia&amp;lg=pt-br" htmlUrl="https://www.terra.com.br/esportes/"/>
             <outline type="rss" text="Cassio Zirpoli" title="Cassio Zirpoli" xmlUrl="http://cassiozirpoli.com.br/feed/" htmlUrl="https://cassiozirpoli.com.br/"/>
             <outline type="rss" text="Máquina do Esporte" title="Máquina do Esporte" xmlUrl="http://www.maquinadoesporte.com.br/rss/?rss=noticias" htmlUrl="https://maquinadoesporte.com.br/"/>
