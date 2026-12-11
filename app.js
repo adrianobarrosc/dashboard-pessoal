@@ -46,7 +46,8 @@ function encaixar(raiz = document) {
     if (rot?.classList.contains('viver-rot')) rot.style.visibility = some ? 'hidden' : '';
   });
 }
-let encaixeT; addEventListener('resize', () => { clearTimeout(encaixeT); encaixeT = setTimeout(() => encaixar(), 150); });
+let encaixeT; addEventListener('resize', () => { clearTimeout(encaixeT); encaixeT = setTimeout(() => { encaixar(); if (typeof ultimoResumo !== 'undefined' && ultimoResumo) renderResumo(ultimoResumo); }, 150); });
+document.fonts?.ready.then(() => { encaixar(); if (ultimoResumo) renderResumo(ultimoResumo); });
 const fmtSeg = s => !isFinite(s) ? '0:00' : `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
 
 /* =========================================================
@@ -457,7 +458,7 @@ function pedirSenha(msg) {
       const chave = await derivarChave($('#i-senha').value, agendaCifrada);
       agenda = await decifrar(agendaCifrada, chave);
       ls.set('dash-agenda-chave', { sal: agendaCifrada.sal, k: b64.para(await crypto.subtle.exportKey('raw', chave)) });
-      renderAgenda();
+      renderAgenda(); carregarResumo();
     } catch { pedirSenha('Senha incorreta. Tente de novo.'); }
   };
 }
@@ -513,10 +514,84 @@ function renderAgenda() {
     <div class="ag-lista">${corpo}</div>
     <div class="ag-rodape"><span>${gerado ? `Sincronizado às ${hhmm(gerado)}${chaveDia(gerado) !== chaveDia(hoje) ? ` de ${gerado.toLocaleDateString('pt-BR')}` : ''}` : ''}</span>
       <button id="ag-sair" title="Esquecer a senha neste aparelho">bloquear</button></div>`;
-  $('#ag-sair').onclick = () => { ls.del('dash-agenda-chave'); agenda = null; diasComEvento = new Set(); renderCal(); pedirSenha(); };
+  $('#ag-sair').onclick = () => { ls.del('dash-agenda-chave'); agenda = null; diasComEvento = new Set(); renderCal(); pedirSenha(); carregarResumo(); };
   const a = $('#agenda .ev.agora') || $('#agenda .ev:not(.passado)');
   if (a) a.scrollIntoView({ block: 'nearest' });
 }
+
+/* =========================================================
+   Q2 · Resumo do dia (página "Manhã de…" do Claude, publicada cifrada)
+   ========================================================= */
+let resumoCifrado = null;
+async function carregarResumo() {
+  const el = $('#resumo');
+  try {
+    const r = await fetch('data/resumo.json?v=' + Date.now(), { cache: 'no-store' });
+    if (r.status === 404) { el.innerHTML = '<div class="carregando">O resumo do dia ainda não foi publicado.<br><small class="fraco">Ele chega nos dias úteis, por volta das 8h15.</small></div>'; return; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    resumoCifrado = await r.json();
+    ls.set('dash-resumo-cache', resumoCifrado);
+  } catch (e) {
+    resumoCifrado = ls.get('dash-resumo-cache');
+    if (!resumoCifrado) { el.innerHTML = `<div class="carregando erro">Resumo indisponível (${esc(e.message)}).</div>`; return; }
+  }
+  const chave = await chaveGuardada(resumoCifrado).catch(() => null);
+  if (!chave) { el.innerHTML = '<div class="carregando">🔒 Digite a senha na aba Agenda para abrir o resumo.</div>'; return; }
+  try { renderResumo(await decifrar(resumoCifrado, chave)); }
+  catch { el.innerHTML = '<div class="carregando">🔒 Digite a senha na aba Agenda para abrir o resumo.</div>'; }
+}
+let ultimoResumo = null;
+function renderResumo(r) {
+  ultimoResumo = r;
+  const el = $('#resumo');
+  const ehHoje = r.data === chaveDia(new Date());
+  const item = x => `<${x.link ? `a href="${esc(x.link)}" target="_blank" rel="noopener"` : 'div'} class="res-it"><b>${esc(x.titulo)}</b>${x.texto ? `<span>${esc(x.texto)}</span>` : ''}</${x.link ? 'a' : 'div'}>`;
+  el.innerHTML = `
+    <div class="res-data">${esc(r.data_extenso || r.data)}${ehHoje ? '' : ' · último resumo disponível'}</div>
+    <h3 class="res-tit">${esc(r.titulo)}</h3>
+    ${(r.faixas || []).length ? `<div class="res-faixas">${r.faixas.map(f => `<div><b>${esc(f.hora)}</b><p>${esc(f.texto)}</p></div>`).join('')}</div>` : ''}
+    <div class="res-listas">
+      ${(r.atencao || []).length ? `<h4>Pede atenção</h4>${r.atencao.map(item).join('')}` : ''}
+      ${(r.resolvido || []).length ? `<h4 class="ok">Resolvido</h4><div class="res-ok">${r.resolvido.map(x => x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" title="${esc(x.texto || '')}">✓ ${esc(x.titulo)}</a>` : `<span title="${esc(x.texto || '')}">✓ ${esc(x.titulo)}</span>`).join('')}</div>` : ''}
+    </div>`;
+  compactarResumo(el);
+  if (r.fonte_url) Q2_LINKS[1] = [r.fonte_url, 'Abrir resumo ↗'];
+  if (q2?.i === 1) $('#q2-link').href = Q2_LINKS[1][0];
+  encaixar(el);
+}
+// Escolhe a versão mais completa do resumo que cabe no card (sem cortar itens pela metade)
+function compactarResumo(el) {
+  const listas = el.querySelector('.res-listas'); if (!listas) return;
+  const sobra = () => listas.scrollHeight > listas.clientHeight + 1 || el.scrollHeight > el.clientHeight + 1;
+  const faixas = el.querySelector('.res-faixas'), spans = [...el.querySelectorAll('.res-it span')], ok = el.querySelector('.res-ok');
+  const okOriginal = ok?.innerHTML;
+  const aplicar = ({ comFaixas, linhas, resolvidoCurto }) => {
+    if (faixas) faixas.style.display = comFaixas ? '' : 'none';
+    spans.forEach(x => Object.assign(x.style, linhas ? { display: '-webkit-box', webkitBoxOrient: 'vertical', webkitLineClamp: linhas, overflow: 'hidden' } : { display: 'none' }));
+    if (ok) { const n = ok.children.length; ok.innerHTML = resolvidoCurto ? `<span>✓ ${resolvidoCurto} ${resolvidoCurto > 1 ? 'itens resolvidos' : 'item resolvido'}</span>` : okOriginal; }
+  };
+  const nRes = ok ? ok.children.length : 0;
+  const opcoes = [
+    { comFaixas: true, linhas: 3 }, { comFaixas: true, linhas: 2 }, { comFaixas: true, linhas: 1 },
+    { comFaixas: false, linhas: 3 }, { comFaixas: false, linhas: 2 }, { comFaixas: false, linhas: 1 },
+    { comFaixas: false, linhas: 0 }, { comFaixas: false, linhas: 0, resolvidoCurto: nRes },
+  ];
+  for (const o of opcoes) { aplicar(o); if (!sobra()) return; }
+  // último recurso: esconde itens do fim, avisando quantos ficaram de fora
+  const its = [...listas.querySelectorAll('.res-it')];
+  listas.insertAdjacentHTML('beforeend', '<span class="fraco res-mais" style="font-size:12px"></span>');
+  const aviso = listas.querySelector('.res-mais'); const escondidos = [];
+  const texto = () => { aviso.textContent = [escondidos.length ? `+${escondidos.length} no resumo completo` : '', aviso.dataset.res || ''].filter(Boolean).join(' · '); };
+  // 1º: junta os resolvidos na linha do aviso
+  if (ok && nRes) {
+    ok.style.display = 'none'; const h = listas.querySelector('h4.ok'); if (h) h.style.display = 'none';
+    aviso.dataset.res = `✓ ${nRes} resolvido${nRes > 1 ? 's' : ''}`; texto();
+  }
+  // 2º: esconde itens do fim até caber
+  while (sobra() && its.length > 1) { const x = its.pop(); x.style.display = 'none'; escondidos.unshift(x); texto(); }
+  if (!aviso.textContent) aviso.remove();
+}
+const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗']];
 
 /* =========================================================
    Quadrante grande · Entretenimento (recém-adicionados da Sessão)
@@ -829,6 +904,11 @@ const q1 = new Giro($('#q1'), i => {
   $('#q1-rot').textContent = ['Hoje', 'Previsão do tempo', 'Conexão'][i];
   if (i === 2) aoMostrarRede();
 });
+const q2 = new Giro($('#q2'), i => {
+  $('#q2-link').href = Q2_LINKS[i][0]; $('#q2-link').textContent = Q2_LINKS[i][1];
+  if (i === 1 && ultimoResumo) renderResumo(ultimoResumo);
+  requestAnimationFrame(() => encaixar($('#q2')));
+});
 const LINKS = [['https://www.inoreader.com/', 'Abrir Inoreader ↗'], [HOMILIA, 'Abrir a Homilia ↗'], [SESSAO, 'Abrir a Sessão ↗']];
 const qd = new Giro($('#qd'), i => {
   $('#qd').classList.toggle('ent', i === 2);
@@ -842,7 +922,7 @@ relogio(); setInterval(relogio, 1000);
 ajustarPodcasts();
 renderCal(); renderRede();
 carregarTempo(); identificarRede();
-carregarAgenda(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
+carregarAgenda(); carregarResumo(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
 
 let diaAtual = chaveDia(new Date());
 setInterval(() => {
@@ -852,6 +932,7 @@ setInterval(() => {
 }, 60e3);
 setInterval(carregarTempo, 20 * 60e3);
 setInterval(carregarAgenda, 10 * 60e3);
+setInterval(carregarResumo, 15 * 60e3);
 setInterval(carregarSessao, 60 * 60e3);
 setInterval(carregarFeeds, 15 * 60e3);
 setInterval(() => { if (!Som.ativa) { carregarPodcastDia(); carregarHomilia(); } }, 30 * 60e3);

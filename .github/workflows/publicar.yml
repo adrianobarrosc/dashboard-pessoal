@@ -39,12 +39,17 @@ jobs:
         env:
           INOREADER_FEEDS: ${{ secrets.INOREADER_FEEDS }}
         run: node scripts/feeds.mjs data/feeds.json || echo "Falha ao ler os feeds; o site usa as newsletters."
+      - name: Publicar resumo do dia (cifrado)
+        env:
+          RESUMO_CHAVE: ${{ secrets.RESUMO_CHAVE }}
+          AGENDA_SENHA: ${{ secrets.AGENDA_SENHA }}
+        run: node scripts/resumo-publicar.mjs data/resumo.enc.json data/resumo.json || echo "Falha ao abrir o resumo do dia."
       - name: Montar site
         run: |
           mkdir -p _site
           cp -r index.html styles.css app.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png _site/
           mkdir -p _site/data
-          for f in agenda feeds; do if [ -f data/$f.json ]; then cp data/$f.json _site/data/; fi; done
+          for f in agenda feeds resumo; do if [ -f data/$f.json ]; then cp data/$f.json _site/data/; fi; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,5 +1,5 @@
 // Rede primeiro; cópia em cache para abrir sem internet.
-const CACHE = 'dashboard-v6';
+const CACHE = 'dashboard-v7';
 const BASE = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 const GUARDAR = [/^https:\/\/adrianobarrosc\.github\.io\//, /^https:\/\/api\.open-meteo\.com\//, /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, /^https:\/\/image\.tmdb\.org\//];
 
