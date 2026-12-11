@@ -536,14 +536,18 @@ async function carregarSessao() {
   try {
     const d = await pegarJSON(SESSAO + 'data.json', false);
     const todos = Object.entries(d.sources || {}).flatMap(([k, s]) => (s.items || []).map(it => ({ ...it, media: it.media || k })));
-    // os mais recentes de cada tipo; se faltar título com data de entrada, completa com outros do catálogo daquele tipo
+    // por tipo: metade recém-adicionados e metade indicações aleatórias; cota ímpar = toda aleatória
+    // (se faltar título com data de entrada, completa com aleatórios)
     const grupos = [];
     for (const [media, n] of Object.entries(COTA)) {
       const doTipo = todos.filter(it => it.media === media);
-      const novos = doTipo.filter(it => it.addedAt).sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, n);
-      const resto = doTipo.filter(it => !novos.includes(it) && capa(it)).sort(() => Math.random() - .5)
-        .slice(0, n - novos.length).map(it => ({ ...it, doCatalogo: true }));
-      grupos.push([...novos, ...resto]);
+      const nNovos = n % 2 ? 0 : n / 2;
+      const novos = doTipo.filter(it => it.addedAt).sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, nNovos);
+      const sorteio = doTipo.filter(it => !novos.includes(it) && capa(it)).sort(() => Math.random() - .5)
+        .slice(0, n - novos.length).map(it => ({ ...it, sorteado: true }));
+      // alterna recém-adicionado e aleatório dentro do tipo
+      const g = []; for (let k = 0; k < Math.max(novos.length, sorteio.length); k++) { if (novos[k]) g.push(novos[k]); if (sorteio[k]) g.push(sorteio[k]); }
+      grupos.push(g);
     }
     ss.itens = grupos.flatMap(g => g.map((it, k) => ({ it, pos: (k + 0.5) / g.length })))
       .sort((a, b) => a.pos - b.pos).map(x => x.it);
@@ -565,7 +569,7 @@ function slideSessao(it) {
   return `<a class="ss" href="${SESSAO}?item=${encodeURIComponent(uid)}" target="_blank" rel="noopener">
     <div class="capa ${c ? '' : 'sem'}" ${c ? `style="background-image:url('${c.replace(/'/g, '%27')}')"` : ''}>${c ? '' : ICO[it.media] || '🎞️'}</div>
     <div class="info">
-      <span class="tipo">${ICO[it.media] || ''} ${KIND[it.media] || ''} · ${it.doCatalogo || !it.addedAt ? 'do catálogo' : 'adicionado ' + relativo(it.addedAt)}</span>
+      <span class="tipo">${ICO[it.media] || ''} ${KIND[it.media] || ''} · ${it.sorteado || !it.addedAt ? 'indicação aleatória' : 'adicionado ' + relativo(it.addedAt)}</span>
       <h2>${esc(it.tmdb?.name && fold(it.tmdb.name) !== fold(it.title) && it.title.length > 60 ? it.tmdb.name : it.title)}</h2>
       ${meta.length ? `<div class="meta">${meta.map(esc).join(' · ')}</div>` : ''}
       ${it.genres?.length ? `<div class="gen">${it.genres.slice(0, 5).map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
