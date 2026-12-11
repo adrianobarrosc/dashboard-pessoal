@@ -471,7 +471,7 @@ const capa = (it, tam = 'w500') => {
   return /^https?:/.test(c) ? c : SESSAO + c;
 };
 const ss = { itens: [], i: 0, t: null, pausado: false, catalogo: false, fundo: 0 };
-const SS_DUR = 9000;
+const SS_DUR = 30000;
 async function carregarSessao() {
   try {
     const d = await pegarJSON(SESSAO + 'data.json', false);
@@ -663,7 +663,7 @@ async function carregarNoticias() {
       its[k]?.classList.remove('on'); pts[k]?.classList.remove('on');
       k = (k + 1) % itens.length;
       its[k]?.classList.add('on'); pts[k]?.classList.add('on');
-    }, 7000);
+    }, 10000);
     // podcast do dia
     if (d.audio && !Som.fontes.has('pod-dia')) {
       criarPlayer($('#pod-dia'), { id: 'pod-dia', src: NOTICIAS + d.audio, titulo: 'Podcast do dia · Notícias', artista: `${d.data_extenso || ''}${d.audio_duracao ? ' · ' + d.audio_duracao : ''}`, duracao: d.audio_duracao, capaUrl: NOTICIAS + 'icon-512.png' });
