@@ -23,7 +23,7 @@ Abra o site no Chrome/Edge/Samsung Internet e toque em **⬇ Instalar app**. No 
 2. **Agenda** (opcional, mas sem ela o quadrante 2 só mostra estas instruções): Settings → Secrets and variables → Actions → New repository secret:
    - `AGENDA_ICS` — o *Endereço secreto no formato iCal* de cada agenda, **um por linha**. No Google Agenda (computador): ⚙ Configurações → clique na agenda (à esquerda) → *Integrar agenda* → *Endereço secreto no formato iCal*. Para dar nome e cor: `Pessoal|#7fd4ff|https://calendar.google.com/...basic.ics`. A agenda "Todoist" também pode entrar.
    - `AGENDA_SENHA` — uma senha sua.
-3. Actions → **Publicar dashboard** → **Run workflow**. Depois disso roda sozinho a cada 30 minutos.
+3. Actions → **Publicar dashboard** → **Run workflow**. Depois disso roda sozinho a cada 10 minutos.
 4. Na primeira abertura, o quadrante 2 pede a senha; ela fica só naquele aparelho (botão *bloquear* esquece).
 
 ### Por que a agenda é cifrada

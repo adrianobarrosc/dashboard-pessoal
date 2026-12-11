@@ -973,7 +973,7 @@ setInterval(carregarTempo, 20 * 60e3);
 setInterval(carregarAgenda, 10 * 60e3);
 setInterval(carregarResumo, 15 * 60e3);
 setInterval(carregarSessao, 60 * 60e3);
-setInterval(carregarFeeds, 15 * 60e3);
+setInterval(carregarFeeds, 5 * 60e3);
 setInterval(() => { if (!Som.ativa) { carregarPodcastDia(); carregarHomilia(); } }, 30 * 60e3);
 
 /* ---------- instalação (PWA) ---------- */
