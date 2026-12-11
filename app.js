@@ -1,0 +1,736 @@
+/* ============ Meu Dashboard ============ */
+'use strict';
+
+const PAGES = 'https://adrianobarrosc.github.io';
+const SESSAO = PAGES + '/Sessao/';
+const NOTICIAS = PAGES + '/Noticias/';
+const HOMILIA = PAGES + '/Homilia/';
+const NOME = 'Adriano';
+const RECIFE = { lat: -8.0539, lon: -34.8811, nome: 'Recife' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fold = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const pad = n => String(n).padStart(2, '0');
+const chaveDia = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hhmm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const ls = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+async function pegarJSON(url, fresco = true) {
+  const u = fresco ? url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now() : url;
+  const r = await fetch(u, { cache: fresco ? 'no-store' : 'default' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+function relativo(iso) {
+  const dias = Math.floor((Date.now() - Date.parse(iso)) / 864e5);
+  if (dias <= 0) return 'hoje';
+  if (dias === 1) return 'ontem';
+  return `há ${dias} dias`;
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const mesAno = d => cap(d.toLocaleDateString('pt-BR', { month: 'long' })) + ' de ' + d.getFullYear();
+const fmtSeg = s => !isFinite(s) ? '0:00' : `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
+
+/* =========================================================
+   Alternância dos cards (abas com barra de tempo)
+   ========================================================= */
+class Giro {
+  constructor(card, aoMostrar) {
+    this.abas = [...card.querySelectorAll('.abas button')];
+    this.slides = [...card.querySelectorAll('.palco > .slide')];
+    this.i = 0; this.segura = false; this.aoMostrar = aoMostrar;
+    this.abas.forEach((b, i) => b.addEventListener('click', () => this.ir(i)));
+    this.slides.forEach((s, k) => { s.inert = k !== 0; });
+    document.addEventListener('visibilitychange', () => this.agendar());
+    this.agendar();
+  }
+  ir(i) {
+    this.i = (i + this.slides.length) % this.slides.length;
+    this.slides.forEach((s, k) => { s.classList.toggle('on', k === this.i); s.inert = k !== this.i; });
+    this.abas.forEach((b, k) => b.classList.toggle('on', k === this.i));
+    this.aoMostrar?.(this.i);
+    this.agendar();
+  }
+  proximo() { this.ir(this.i + 1); }
+  segurar(v) { this.segura = v; this.agendar(); }
+  agendar() {
+    clearTimeout(this.t);
+    this.abas.forEach(b => { const p = b.querySelector('.prog i'); if (p) { p.style.transition = 'none'; p.style.width = '0'; } });
+    if (this.segura || document.hidden) return;
+    const dur = +this.slides[this.i].dataset.dur || 15000;
+    const p = this.abas[this.i]?.querySelector('.prog i');
+    if (p) { void p.offsetWidth; p.style.transition = `width ${dur}ms linear`; p.style.width = '100%'; }
+    this.t = setTimeout(() => this.proximo(), dur);
+  }
+}
+
+/* =========================================================
+   Cabeçalho: relógio, saudação, instalação
+   ========================================================= */
+function relogio() {
+  const d = new Date();
+  $('#relogio').textContent = hhmm(d);
+  const h = d.getHours();
+  const s = h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  $('#saudacao').textContent = `${s}, ${NOME} · ${d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+}
+
+/* =========================================================
+   Q1 · Calendário
+   ========================================================= */
+function pascoa(a) {
+  const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = Math.floor(c / 4), f = c % 4, g = Math.floor((c + 8) / 25),
+    h = Math.floor((c - g + 1) / 3), i = (19 * b + c - e - h + 15) % 30, k = Math.floor(d / 4), l = d % 4,
+    m = (32 + 2 * f + 2 * k - i - l) % 7, n = Math.floor((b + 11 * m - 7 * i + 114) / 451),
+    mes = Math.floor((i + m - 7 * n + 114) / 31), dia = ((i + m - 7 * n + 114) % 31) + 1;
+  return new Date(a, mes - 1, dia);
+}
+const cacheFer = {};
+function feriados(ano) {
+  if (cacheFer[ano]) return cacheFer[ano];
+  const m = new Map();
+  const fixo = (mm, dd, n) => m.set(`${ano}-${pad(mm)}-${pad(dd)}`, n);
+  fixo(1, 1, 'Confraternização Universal'); fixo(3, 6, 'Data Magna de Pernambuco'); fixo(4, 21, 'Tiradentes');
+  fixo(5, 1, 'Dia do Trabalho'); fixo(6, 24, 'São João'); fixo(7, 16, 'Nossa Senhora do Carmo');
+  fixo(9, 7, 'Independência do Brasil'); fixo(10, 12, 'Nossa Senhora Aparecida'); fixo(11, 2, 'Finados');
+  fixo(11, 15, 'Proclamação da República'); fixo(11, 20, 'Dia da Consciência Negra');
+  fixo(12, 8, 'Nossa Senhora da Conceição'); fixo(12, 25, 'Natal');
+  const p = pascoa(ano), mov = (dd, n) => { const d = new Date(p); d.setDate(d.getDate() + dd); m.set(chaveDia(d), n); };
+  mov(-48, 'Carnaval'); mov(-47, 'Carnaval'); mov(-2, 'Sexta-feira Santa'); mov(0, 'Páscoa'); mov(60, 'Corpus Christi');
+  return (cacheFer[ano] = m);
+}
+let calDesloc = 0;
+let diasComEvento = new Set();
+function renderCal() {
+  const hoje = new Date();
+  const base = new Date(hoje.getFullYear(), hoje.getMonth() + calDesloc, 1);
+  const ano = base.getFullYear(), mes = base.getMonth();
+  const inicio = new Date(ano, mes, 1 - base.getDay());
+  const fer = new Map([...feriados(ano), ...feriados(ano - 1), ...feriados(ano + 1)]);
+  const ferHoje = fer.get(chaveDia(hoje));
+  let cel = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(x => `<div class="sem">${x}</div>`).join('');
+  for (let k = 0; k < 42; k++) {
+    const d = new Date(inicio); d.setDate(inicio.getDate() + k);
+    const key = chaveDia(d), cls = ['d'];
+    if (d.getMonth() !== mes) cls.push('fora');
+    if (d.getDay() === 0 || d.getDay() === 6) cls.push('fds');
+    if (fer.has(key)) cls.push('fer');
+    if (key === chaveDia(hoje)) cls.push('hoje');
+    if (diasComEvento.has(key)) cls.push('ev');
+    cel += `<div class="${cls.join(' ')}" ${fer.has(key) ? `title="${esc(fer.get(key))}"` : ''}>${d.getDate()}</div>`;
+  }
+  $('#s-cal').innerHTML = `<div class="cal">
+    <div class="cal-hoje">
+      <span class="dsem">${cap(hoje.toLocaleDateString('pt-BR', { weekday: 'long' }))}</span>
+      <span class="dnum">${hoje.getDate()}</span>
+      <span class="dmes">${mesAno(hoje)}</span>
+      ${ferHoje ? `<span class="festa">🎉 ${esc(ferHoje)}</span>` : proximoFeriado(hoje, fer)}
+    </div>
+    <div class="cal-mes">
+      <div class="titulo"><button data-m="-1" aria-label="Mês anterior">‹</button>
+        <span>${mesAno(base)}</span>
+        <button data-m="1" aria-label="Próximo mês">›</button></div>
+      <div class="cal-g">${cel}</div>
+    </div></div>`;
+  $('#s-cal').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { calDesloc += +b.dataset.m; renderCal(); });
+}
+function proximoFeriado(hoje, fer) {
+  const k0 = chaveDia(hoje);
+  const prox = [...fer.keys()].filter(k => k > k0).sort()[0];
+  if (!prox) return '';
+  const [a, m, d] = prox.split('-').map(Number);
+  const dias = Math.round((new Date(a, m - 1, d) - new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / 864e5);
+  return `<span class="festa fraco">Próximo feriado: ${esc(fer.get(prox))} · ${dias === 1 ? 'amanhã' : `em ${dias} dias`}</span>`;
+}
+
+/* =========================================================
+   Q1 · Previsão do tempo (Open-Meteo)
+   ========================================================= */
+const WMO = {
+  0: ['Céu limpo', '☀️', '🌙'], 1: ['Predomínio de sol', '🌤️', '🌙'], 2: ['Parcialmente nublado', '⛅', '☁️'], 3: ['Nublado', '☁️', '☁️'],
+  45: ['Nevoeiro', '🌫️'], 48: ['Nevoeiro', '🌫️'], 51: ['Garoa fraca', '🌦️'], 53: ['Garoa', '🌦️'], 55: ['Garoa forte', '🌧️'],
+  56: ['Garoa gelada', '🌧️'], 57: ['Garoa gelada', '🌧️'], 61: ['Chuva fraca', '🌦️'], 63: ['Chuva moderada', '🌧️'], 65: ['Chuva forte', '🌧️'],
+  66: ['Chuva gelada', '🌧️'], 67: ['Chuva gelada', '🌧️'], 71: ['Neve fraca', '🌨️'], 73: ['Neve', '🌨️'], 75: ['Neve forte', '❄️'], 77: ['Grãos de neve', '🌨️'],
+  80: ['Pancadas de chuva', '🌦️'], 81: ['Pancadas de chuva', '🌧️'], 82: ['Pancadas fortes', '⛈️'], 85: ['Neve', '🌨️'], 86: ['Neve', '🌨️'],
+  95: ['Trovoadas', '⛈️'], 96: ['Trovoadas com granizo', '⛈️'], 99: ['Trovoadas com granizo', '⛈️'],
+};
+const wmo = (c, dia = 1) => { const w = WMO[c] || ['—', '🌡️']; return { txt: w[0], ico: (!dia && w[2]) ? w[2] : w[1] }; };
+
+function obterLocal() {
+  return new Promise(res => {
+    const salvo = ls.get('dash-local');
+    if (!navigator.geolocation) return res(salvo || RECIFE);
+    let feito = false;
+    const fim = v => { if (!feito) { feito = true; res(v); } };
+    setTimeout(() => fim(salvo || RECIFE), 9000);
+    navigator.geolocation.getCurrentPosition(
+      p => fim({ lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3) }),
+      () => fim(salvo || RECIFE),
+      { timeout: 8000, maximumAge: 30 * 60e3, enableHighAccuracy: false });
+  });
+}
+async function nomeDoLocal(l) {
+  if (l.nome) return l.nome;
+  try {
+    const r = await pegarJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${l.lat}&longitude=${l.lon}&localityLanguage=pt`, false);
+    return [r.city || r.locality, r.principalSubdivisionCode?.split('-')[1]].filter(Boolean).join(' · ') || 'Sua localização';
+  } catch { return 'Sua localização'; }
+}
+async function carregarTempo() {
+  const el = $('#s-tempo');
+  try {
+    const l = await obterLocal();
+    if (!l.nome) l.nome = await nomeDoLocal(l);
+    ls.set('dash-local', l);
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}` +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day,precipitation' +
+      '&hourly=temperature_2m,precipitation_probability,weather_code,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&timezone=auto&forecast_days=5';
+    const t = await pegarJSON(u, false);
+    const c = t.current, w = wmo(c.weather_code, c.is_day);
+    const agoraH = c.time.slice(0, 13);
+    let i0 = t.hourly.time.findIndex(x => x.slice(0, 13) === agoraH); if (i0 < 0) i0 = 0;
+    const horas = [];
+    for (let k = i0 + 1; k < t.hourly.time.length && horas.length < 6; k += 2) {
+      const hw = wmo(t.hourly.weather_code[k], t.hourly.is_day[k]);
+      horas.push(`<div>${t.hourly.time[k].slice(11, 13)}h<span>${hw.ico}</span><b>${Math.round(t.hourly.temperature_2m[k])}°</b><small>${t.hourly.precipitation_probability[k] ?? 0}%</small></div>`);
+    }
+    const dias = t.daily.time.slice(1, 5).map((d, k) => {
+      const dd = new Date(d + 'T12:00'), dw = wmo(t.daily.weather_code[k + 1]);
+      return `<div><span>${dd.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</span><span>${dw.ico}</span><span><b>${Math.round(t.daily.temperature_2m_max[k + 1])}°</b> ${Math.round(t.daily.temperature_2m_min[k + 1])}°</span></div>`;
+    }).join('');
+    el.innerHTML = `<div class="tempo">
+      <div class="tempo-top">
+        <div class="tempo-ico">${w.ico}</div>
+        <div><div class="tempo-temp">${Math.round(c.temperature_2m)}°</div></div>
+        <div><div class="tempo-desc">${esc(w.txt)}</div>
+          <div class="tempo-loc">📍 ${esc(l.nome)}</div>
+          <div class="tempo-loc">Máx ${Math.round(t.daily.temperature_2m_max[0])}° · Mín ${Math.round(t.daily.temperature_2m_min[0])}°</div></div>
+      </div>
+      <div class="tempo-dados">
+        <div>Sensação<b>${Math.round(c.apparent_temperature)}°</b></div>
+        <div>Umidade<b>${c.relative_humidity_2m}%</b></div>
+        <div>Vento<b>${Math.round(c.wind_speed_10m)} km/h</b></div>
+        <div>Chuva hoje<b>${t.daily.precipitation_probability_max[0] ?? 0}%</b></div>
+      </div>
+      <div class="horas">${horas.join('')}</div>
+      <div class="dias">${dias}</div>
+    </div>`;
+  } catch (e) {
+    el.innerHTML = `<div class="carregando erro">Não foi possível obter a previsão agora.<br><small>${esc(e.message)}</small></div>`;
+  }
+}
+
+/* =========================================================
+   Q1 · Rede e velocidade
+   ========================================================= */
+const CF = 'https://speed.cloudflare.com';
+let redeInfo = null, medindo = false;
+function tipoConexao() {
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (!navigator.onLine) return { nome: 'Sem conexão', ico: '⛔', off: true, c };
+  const t = c?.type;
+  const nome = t === 'wifi' ? 'Wi-Fi' : t === 'cellular' ? 'Dados móveis' : t === 'ethernet' ? 'Cabo (Ethernet)' : 'Conectado';
+  const ico = t === 'cellular' ? '📶' : t === 'ethernet' ? '🔌' : '🛜';
+  return { nome, ico, c, celular: t === 'cellular' };
+}
+async function identificarRede() {
+  try {
+    const r = await pegarJSON('https://ipwho.is/?lang=pt-BR', true);
+    if (r.success === false) throw new Error(r.message);
+    redeInfo = { isp: r.connection?.isp || r.connection?.org, org: r.connection?.org, asn: r.connection?.asn, ip: r.ip, local: [r.city, r.region_code].filter(Boolean).join(' · ') };
+  } catch {
+    try {
+      const r = await pegarJSON('https://ipapi.co/json/', true);
+      redeInfo = { isp: r.org, asn: r.asn, ip: r.ip, local: [r.city, r.region_code].filter(Boolean).join(' · ') };
+    } catch { redeInfo = { isp: null }; }
+  }
+  renderRede();
+}
+function arco(frac) {
+  const L = 282.7; // comprimento do arco (r=60, 270°)
+  return `<svg viewBox="0 0 160 140" aria-hidden="true">
+    <defs><linearGradient id="gv" x1="0" x2="1"><stop offset="0" stop-color="#18e0c0"/><stop offset=".55" stop-color="#7fd4ff"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient></defs>
+    <path d="M37.6 122.4 A60 60 0 1 1 122.4 122.4" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M37.6 122.4 A60 60 0 1 1 122.4 122.4" fill="none" stroke="url(#gv)" stroke-width="11" stroke-linecap="round"
+      stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - Math.max(0.001, Math.min(1, frac)))}" style="transition:stroke-dashoffset .4s"/>
+  </svg>`;
+}
+const escala = v => Math.log10(1 + v) / Math.log10(1001); // 0–1000 Mbps em escala log
+function renderRede(vivo) {
+  const t = tipoConexao(), v = vivo || ls.get('dash-vel');
+  const c = t.c;
+  const det = [];
+  if (redeInfo?.ip) det.push(`IP público <b>${esc(redeInfo.ip)}</b>`);
+  if (redeInfo?.asn) det.push(`ASN <b>${esc(redeInfo.asn)}</b>`);
+  if (redeInfo?.local) det.push(`Saída em <b>${esc(redeInfo.local)}</b>`);
+  if (c?.effectiveType) det.push(`Qualidade estimada <b>${c.effectiveType.toUpperCase()}</b>${c.rtt ? ` · ${c.rtt} ms` : ''}`);
+  const down = v?.down, quando = v?.quando ? `Medido às ${hhmm(new Date(v.quando))}` : 'Ainda não medido';
+  $('#s-rede').innerHTML = `<div class="rede">
+    <div class="rede-id">
+      <span class="tipo ${t.off ? 'off' : ''}">${t.ico} ${esc(t.nome)}</span>
+      <div class="isp">${esc(redeInfo?.isp || (redeInfo ? 'Provedor não identificado' : 'Identificando a rede…'))}</div>
+      <div class="det">${det.join('<br>')}</div>
+    </div>
+    <div class="medidor">
+      ${arco(down ? escala(down) : 0)}
+      <div class="val">${down ? (down >= 100 ? Math.round(down) : down.toFixed(1)) : '—'}</div>
+      <div class="un">Mbps · download</div>
+      <div class="linha"><span>Upload <b>${v?.up ? (v.up >= 100 ? Math.round(v.up) : v.up.toFixed(1)) + ' Mbps' : '—'}</b></span><span>Latência <b>${v?.ping ? Math.round(v.ping) + ' ms' : '—'}</b></span></div>
+      <button class="botao" id="testar" ${medindo || t.off ? 'disabled' : ''}>${medindo ? (vivo?.fase || 'Medindo…') : '⚡ Testar velocidade'}</button>
+      <span class="quando">${medindo ? 'Teste em andamento' : quando}</span>
+    </div></div>`;
+  const b = $('#testar'); if (b) b.onclick = () => medirVelocidade();
+}
+async function medirVelocidade() {
+  if (medindo || !navigator.onLine) return;
+  medindo = true;
+  const t = tipoConexao();
+  const bytes = t.celular ? 5e6 : 25e6;
+  const r = { down: 0, up: 0, ping: 0, fase: 'Latência…' };
+  renderRede(r);
+  try {
+    const pings = [];
+    for (let k = 0; k < 6; k++) {
+      const t0 = performance.now();
+      await fetch(`${CF}/__down?bytes=0&r=${Math.random()}`, { cache: 'no-store' });
+      pings.push(performance.now() - t0);
+    }
+    r.ping = pings.sort((a, b) => a - b)[1];
+    r.fase = 'Download…'; renderRede(r);
+    const resp = await fetch(`${CF}/__down?bytes=${bytes}&r=${Math.random()}`, { cache: 'no-store' });
+    const leitor = resp.body.getReader();
+    let lido = 0, t0 = performance.now(), ult = 0;
+    while (true) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      lido += value.length;
+      const dt = (performance.now() - t0) / 1000;
+      if (dt > 0.25 && performance.now() - ult > 250) { r.down = lido * 8 / dt / 1e6; ult = performance.now(); renderRede(r); }
+      if (dt > 10) { leitor.cancel(); break; }
+    }
+    r.down = lido * 8 / ((performance.now() - t0) / 1000) / 1e6;
+    r.fase = 'Upload…'; renderRede(r);
+    try {
+      const corpo = new Blob([new Uint8Array(t.celular ? 1e6 : 4e6)], { type: 'text/plain' });
+      const u0 = performance.now();
+      await fetch(`${CF}/__up?r=${Math.random()}`, { method: 'POST', body: corpo, cache: 'no-store' });
+      r.up = corpo.size * 8 / ((performance.now() - u0) / 1000) / 1e6;
+    } catch {}
+    ls.set('dash-vel', { down: r.down, up: r.up, ping: r.ping, quando: Date.now() });
+  } catch {
+    const c = tipoConexao().c;
+    if (c?.downlink) ls.set('dash-vel', { down: c.downlink, up: 0, ping: c.rtt || 0, quando: Date.now(), estimado: true });
+  }
+  medindo = false;
+  renderRede();
+}
+function aoMostrarRede() {
+  const v = ls.get('dash-vel'), t = tipoConexao();
+  const velho = !v || Date.now() - v.quando > 15 * 60e3;
+  if (velho && !t.celular && !t.c?.saveData) setTimeout(medirVelocidade, 600);
+}
+['online', 'offline'].forEach(e => addEventListener(e, () => { renderRede(); identificarRede(); }));
+(navigator.connection || {}).addEventListener?.('change', () => { renderRede(); identificarRede(); });
+
+/* =========================================================
+   Q2 · Agenda do dia (arquivo cifrado gerado pela automação)
+   ========================================================= */
+const b64 = { de: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), para: u => btoa(String.fromCharCode(...new Uint8Array(u))) };
+let agendaCifrada = null, agenda = null;
+async function derivarChave(senha, pac) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64.de(pac.sal), iterations: pac.iter },
+    base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+}
+async function decifrar(pac, chave) {
+  const txt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64.de(pac.iv) }, chave, b64.de(pac.dados));
+  return JSON.parse(new TextDecoder().decode(txt));
+}
+async function chaveGuardada(pac) {
+  const g = ls.get('dash-agenda-chave');
+  if (!g || g.sal !== pac.sal) return null;
+  return crypto.subtle.importKey('raw', b64.de(g.k), 'AES-GCM', true, ['decrypt']);
+}
+async function carregarAgenda() {
+  const el = $('#agenda');
+  try {
+    const r = await fetch('data/agenda.json?v=' + Date.now(), { cache: 'no-store' });
+    if (r.status === 404) return agendaSemConfig();
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    agendaCifrada = await r.json();
+    ls.set('dash-agenda-cache', agendaCifrada);
+  } catch (e) {
+    agendaCifrada = ls.get('dash-agenda-cache');
+    if (!agendaCifrada) { el.innerHTML = `<div class="carregando erro">Agenda indisponível (${esc(e.message)}).</div>`; return; }
+  }
+  const chave = await chaveGuardada(agendaCifrada).catch(() => null);
+  if (!chave) return pedirSenha();
+  try { agenda = await decifrar(agendaCifrada, chave); renderAgenda(); }
+  catch { ls.del('dash-agenda-chave'); pedirSenha('A senha mudou. Digite a nova.'); }
+}
+function agendaSemConfig() {
+  $('#agenda').innerHTML = `<div class="config">
+    <p><b>Falta ligar a agenda ao Google Agenda.</b> Uma vez só, no repositório <code>dashboard-pessoal</code> → Settings → Secrets and variables → Actions:</p>
+    <ol>
+      <li><code>AGENDA_ICS</code>: o <i>Endereço secreto no formato iCal</i> de cada agenda (Google Agenda → Configurações da agenda → Integrar agenda), um por linha.</li>
+      <li><code>AGENDA_SENHA</code>: uma senha sua. A agenda é publicada cifrada e só abre aqui com ela.</li>
+    </ol>
+    <p>Depois, em Actions → <i>Publicar dashboard</i> → Run workflow. Detalhes no README.</p></div>`;
+}
+function pedirSenha(msg) {
+  const el = $('#agenda');
+  el.innerHTML = `<form class="senha" id="f-senha">
+    <div style="font-size:34px">🔒</div>
+    <b>Agenda protegida</b>
+    <span class="muted" style="font-size:13px">${esc(msg || 'Digite a senha da agenda (AGENDA_SENHA). Ela fica guardada só neste aparelho.')}</span>
+    <input type="password" id="i-senha" autocomplete="current-password" placeholder="Senha" required>
+    <button class="botao prim" style="justify-content:center">Abrir agenda</button></form>`;
+  $('#f-senha').onsubmit = async ev => {
+    ev.preventDefault();
+    const btn = ev.target.querySelector('button'); btn.textContent = 'Abrindo…';
+    try {
+      const chave = await derivarChave($('#i-senha').value, agendaCifrada);
+      agenda = await decifrar(agendaCifrada, chave);
+      ls.set('dash-agenda-chave', { sal: agendaCifrada.sal, k: b64.para(await crypto.subtle.exportKey('raw', chave)) });
+      renderAgenda();
+    } catch { pedirSenha('Senha incorreta. Tente de novo.'); }
+  };
+}
+function eventosDoDia(dia) {
+  const ini = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate()), fim = new Date(ini); fim.setDate(fim.getDate() + 1);
+  const k = chaveDia(dia);
+  return agenda.eventos.filter(e => e.diaInteiro ? (e.ini <= k && e.fim > k) : (Date.parse(e.ini) < fim && Date.parse(e.fim) > ini))
+    .sort((a, b) => (a.diaInteiro ? '' : a.ini).localeCompare(b.diaInteiro ? '' : b.ini));
+}
+function htmlEventos(lista, ehHoje) {
+  const agora = Date.now();
+  let proxMarcado = false;
+  return lista.map(e => {
+    const i = Date.parse(e.ini), f = Date.parse(e.fim);
+    let cls = 'ev', selo = '';
+    if (ehHoje && f <= agora) cls += ' passado';
+    else if (ehHoje && i <= agora) { cls += ' agora'; selo = '<span class="selo">agora</span>'; }
+    else if (ehHoje && !proxMarcado) {
+      proxMarcado = true; const min = Math.round((i - agora) / 60e3);
+      selo = `<span class="selo prox">${min < 60 ? `em ${min} min` : `em ${Math.floor(min / 60)}h${min % 60 ? pad(min % 60) : ''}`}</span>`;
+    }
+    const di = new Date(i), df = new Date(f);
+    return `<div class="${cls}" style="--cor:${esc(e.cor || '#7fd4ff')}">
+      <div class="h">${hhmm(di)}<small>${hhmm(df)}</small></div><div class="barra"></div>
+      <div><div class="t">${esc(e.titulo)}${selo}</div>${e.local ? `<div class="l">📍 ${esc(e.local)}</div>` : ''}${e.agenda ? `<div class="l fraco">${esc(e.agenda)}</div>` : ''}</div></div>`;
+  }).join('');
+}
+function renderAgenda() {
+  if (!agenda) return;
+  diasComEvento = new Set();
+  for (const e of agenda.eventos) {
+    if (e.diaInteiro) { const d = new Date(e.ini + 'T12:00'), f = new Date(e.fim + 'T12:00'); for (; d < f; d.setDate(d.getDate() + 1)) diasComEvento.add(chaveDia(d)); }
+    else diasComEvento.add(chaveDia(new Date(e.ini)));
+  }
+  renderCal();
+  const hoje = new Date(), amanha = new Date(); amanha.setDate(hoje.getDate() + 1);
+  const lh = eventosDoDia(hoje), la = eventosDoDia(amanha);
+  const inteiros = lh.filter(e => e.diaInteiro), comHora = lh.filter(e => !e.diaInteiro);
+  const restantes = comHora.filter(e => Date.parse(e.fim) > Date.now());
+  let corpo = '';
+  if (comHora.length) corpo += htmlEventos(comHora, true);
+  else corpo += `<div class="ag-vazio" style="height:auto;padding:18px 0"><div><div class="big">🌿</div>Nenhum compromisso com horário hoje.</div></div>`;
+  if (!restantes.length && la.length) {
+    corpo += `<div class="rot" style="margin:14px 0 6px">Amanhã · ${amanha.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric' })}</div>` +
+      (la.filter(e => e.diaInteiro).map(e => `<div class="ag-diainteiro"><span>${esc(e.titulo)}</span></div>`).join('')) +
+      htmlEventos(la.filter(e => !e.diaInteiro), false);
+  }
+  const gerado = agenda.geradoEm ? new Date(agenda.geradoEm) : null;
+  $('#agenda').innerHTML = `
+    <div class="ag-dia"><b>${hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</b>
+      <span class="muted">${comHora.length ? `${comHora.length} compromisso${comHora.length > 1 ? 's' : ''}${restantes.length && restantes.length < comHora.length ? ` · ${restantes.length} pela frente` : ''}` : ''}</span></div>
+    ${inteiros.length ? `<div class="ag-diainteiro">${inteiros.map(e => `<span style="box-shadow:inset 3px 0 0 ${esc(e.cor || '#7fd4ff')}">${esc(e.titulo)}</span>`).join('')}</div>` : ''}
+    <div class="ag-lista">${corpo}</div>
+    <div class="ag-rodape"><span>${gerado ? `Sincronizado às ${hhmm(gerado)}${chaveDia(gerado) !== chaveDia(hoje) ? ` de ${gerado.toLocaleDateString('pt-BR')}` : ''}` : ''}</span>
+      <button id="ag-sair" title="Esquecer a senha neste aparelho">bloquear</button></div>`;
+  $('#ag-sair').onclick = () => { ls.del('dash-agenda-chave'); agenda = null; diasComEvento = new Set(); renderCal(); pedirSenha(); };
+  const a = $('#agenda .ev.agora') || $('#agenda .ev:not(.passado)');
+  if (a) a.scrollIntoView({ block: 'nearest' });
+}
+
+/* =========================================================
+   Q3 · Sessão — recém-adicionados em apresentação de slides
+   ========================================================= */
+const KIND = { filmes: 'Filme', streaming: 'Série', leitura: 'Leitura', games: 'Jogo' };
+const ICO = { filmes: '🎬', streaming: '📺', leitura: '📚', games: '🎮' };
+const TMDB = 'https://image.tmdb.org/t/p/';
+const capa = (it, tam = 'w500') => {
+  if (it.tmdb?.poster) return TMDB + tam + encodeURI(it.tmdb.poster);
+  const c = it.visual?.cover; if (!c) return '';
+  return /^https?:/.test(c) ? c : SESSAO + c;
+};
+const ss = { itens: [], i: 0, t: null, pausado: false, catalogo: false, fundo: 0 };
+const SS_DUR = 9000;
+async function carregarSessao() {
+  try {
+    const d = await pegarJSON(SESSAO + 'data.json', false);
+    const todos = Object.entries(d.sources || {}).flatMap(([k, s]) => (s.items || []).map(it => ({ ...it, media: it.media || k })));
+    const limite = Date.now() - 30 * 864e5;
+    const novos = todos.filter(it => it.addedAt && Date.parse(it.addedAt) >= limite).sort((a, b) => b.addedAt.localeCompare(a.addedAt));
+    let lista;
+    if (novos.length) {
+      // intercala os tipos de mídia, mantendo os mais recentes primeiro
+      const grupos = {}; novos.forEach(it => (grupos[it.media] ||= []).push(it));
+      const ordem = Object.keys(grupos).sort((a, b) => grupos[b][0].addedAt.localeCompare(grupos[a][0].addedAt));
+      lista = [];
+      while (lista.length < 24 && ordem.some(g => grupos[g].length)) for (const g of ordem) if (grupos[g].length && lista.length < 24) lista.push(grupos[g].shift());
+      ss.catalogo = false;
+    } else {
+      lista = todos.filter(it => capa(it)).sort(() => Math.random() - .5).slice(0, 12);
+      ss.catalogo = true;
+    }
+    ss.itens = lista; ss.i = 0;
+    $('#ss-barras').innerHTML = lista.map(() => '<i><b></b></i>').join('');
+    mostrarSessao(0);
+  } catch (e) {
+    $('#ss-palco').innerHTML = `<div class="carregando erro">Não foi possível ler a Sessão (${esc(e.message)}).</div>`;
+  }
+}
+function slideSessao(it) {
+  const uid = it.media + '|' + fold(it.title);
+  const c = capa(it);
+  const meta = [it.year, it.creator, it.tmdb?.rating ? `★ ${it.tmdb.rating.toFixed(1)}` : (it.game?.metacritic ? `Metacritic ${it.game.metacritic}` : ''), it.lists?.[0]].filter(Boolean);
+  const sin = it.synopsis || it.extSummary?.text || it.tmdb?.overview || '';
+  const onde = (it.tmdb?.watch?.flatrate || []).slice(0, 3);
+  return `<a class="ss" href="${SESSAO}?item=${encodeURIComponent(uid)}" target="_blank" rel="noopener">
+    <div class="capa ${c ? '' : 'sem'}" ${c ? `style="background-image:url('${c.replace(/'/g, '%27')}')"` : ''}>${c ? '' : ICO[it.media] || '🎞️'}</div>
+    <div class="info">
+      <span class="tipo">${ICO[it.media] || ''} ${KIND[it.media] || ''} · ${ss.catalogo ? 'do catálogo' : 'adicionado ' + relativo(it.addedAt)}</span>
+      <h2>${esc(it.tmdb?.name && fold(it.tmdb.name) !== fold(it.title) && it.title.length > 60 ? it.tmdb.name : it.title)}</h2>
+      ${meta.length ? `<div class="meta">${meta.map(esc).join(' · ')}</div>` : ''}
+      ${it.genres?.length ? `<div class="gen">${it.genres.slice(0, 4).map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
+      ${sin ? `<p class="sin">${esc(sin)}</p>` : ''}
+      ${onde.length ? `<div class="onde">Assinatura: ${onde.map(p => p.logo ? `<img src="${TMDB}w92${encodeURI(p.logo)}" alt="${esc(p.name)}" title="${esc(p.name)}">` : esc(p.name)).join('')}</div>` : ''}
+    </div></a>`;
+}
+function mostrarSessao(i) {
+  const n = ss.itens.length; if (!n) return;
+  ss.i = (i + n) % n;
+  const it = ss.itens[ss.i];
+  const palco = $('#ss-palco');
+  const novo = document.createElement('div');
+  novo.className = 'slide'; novo.innerHTML = slideSessao(it);
+  palco.querySelector('.carregando')?.remove();
+  palco.appendChild(novo);
+  requestAnimationFrame(() => requestAnimationFrame(() => novo.classList.add('on')));
+  [...palco.children].slice(0, -1).forEach(v => { v.classList.remove('on'); setTimeout(() => v.remove(), 700); });
+  // fundo desfocado com a capa
+  const f = $('#ss-fundo'); const c = capa(it, 'w780');
+  const camada = document.createElement('div');
+  if (c) camada.style.backgroundImage = `url('${c.replace(/'/g, '%27')}')`;
+  f.appendChild(camada); requestAnimationFrame(() => camada.classList.add('on'));
+  [...f.children].slice(0, -1).forEach(v => { v.classList.remove('on'); setTimeout(() => v.remove(), 1100); });
+  // pré-carrega a próxima capa
+  const prox = ss.itens[(ss.i + 1) % n]; if (prox && capa(prox)) { new Image().src = capa(prox); }
+  // barras de progresso
+  [...$('#ss-barras').children].forEach((b, k) => {
+    b.classList.toggle('feita', k < ss.i);
+    const x = b.firstChild; x.style.transition = 'none'; x.style.width = '0';
+    if (k === ss.i && !ss.pausado) { void x.offsetWidth; x.style.transition = `width ${SS_DUR}ms linear`; x.style.width = '100%'; }
+  });
+  clearTimeout(ss.t);
+  if (!ss.pausado && !document.hidden) ss.t = setTimeout(() => mostrarSessao(ss.i + 1), SS_DUR);
+}
+$('#ss-ant').onclick = () => mostrarSessao(ss.i - 1);
+$('#ss-prox').onclick = () => mostrarSessao(ss.i + 1);
+$('#ss-pau').onclick = () => { ss.pausado = !ss.pausado; $('#ss-pau').textContent = ss.pausado ? '▶' : '❚❚'; mostrarSessao(ss.i); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ss.itens.length) mostrarSessao(ss.i); });
+
+/* =========================================================
+   Q4 · Áudio: um só toca por vez e a alternância espera o fim
+   ========================================================= */
+const Som = {
+  fontes: new Map(), ativa: null,
+  registrar(id, pausar) { this.fontes.set(id, pausar); },
+  tocou(id) {
+    for (const [k, pausar] of this.fontes) if (k !== id) { try { pausar(); } catch {} }
+    this.ativa = id; this.travar(true);
+  },
+  terminou(id) {
+    if (this.ativa !== id) return;
+    this.ativa = null; this.travar(false); q4.proximo();
+  },
+  travar(v) { q4.segurar(v); $('#trava').classList.toggle('on', v); },
+};
+$('#retomar').onclick = () => { Som.ativa = null; Som.travar(false); };
+
+const ICO_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>';
+const ICO_PAUSA = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg>';
+function criarPlayer(el, { id, src, titulo, artista, duracao, capaUrl }) {
+  el.innerHTML = `<div class="player">
+    <button class="play" aria-label="Tocar">${ICO_PLAY}</button>
+    <div class="inf"><div class="pt">${esc(titulo)}</div><div class="pa">${esc(artista)}</div>
+      <div class="bar"><i></i></div><div class="tempos"><span class="ta">0:00</span><span class="tt">${esc(duracao || '')}</span></div></div>
+    <button class="vel" title="Velocidade">1×</button></div>`;
+  const box = el.querySelector('.player'), btn = box.querySelector('.play'), barra = box.querySelector('.bar'), vel = box.querySelector('.vel');
+  const a = new Audio(); a.preload = 'none'; a.src = src;
+  Som.registrar(id, () => a.pause());
+  btn.onclick = () => a.paused ? a.play().catch(() => {}) : a.pause();
+  a.addEventListener('play', () => {
+    box.classList.add('tocando'); btn.innerHTML = ICO_PAUSA; btn.setAttribute('aria-label', 'Pausar');
+    Som.tocou(id);
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: titulo, artist: artista, album: 'Meu Dashboard', artwork: capaUrl ? [{ src: capaUrl, sizes: '512x512', type: 'image/png' }] : [] });
+      navigator.mediaSession.setActionHandler('play', () => a.play());
+      navigator.mediaSession.setActionHandler('pause', () => a.pause());
+      navigator.mediaSession.setActionHandler('seekbackward', () => { a.currentTime = Math.max(0, a.currentTime - 15); });
+      navigator.mediaSession.setActionHandler('seekforward', () => { a.currentTime = Math.min(a.duration || 0, a.currentTime + 15); });
+    }
+  });
+  a.addEventListener('pause', () => { box.classList.remove('tocando'); btn.innerHTML = ICO_PLAY; btn.setAttribute('aria-label', 'Tocar'); });
+  a.addEventListener('ended', () => { a.currentTime = 0; Som.terminou(id); });
+  a.addEventListener('timeupdate', () => {
+    barra.firstChild.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%';
+    box.querySelector('.ta').textContent = fmtSeg(a.currentTime);
+    if (a.duration) box.querySelector('.tt').textContent = fmtSeg(a.duration);
+  });
+  const buscar = ev => { const r = barra.getBoundingClientRect(); if (a.duration) a.currentTime = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)) * a.duration; };
+  barra.addEventListener('pointerdown', ev => { buscar(ev); barra.setPointerCapture(ev.pointerId); barra.onpointermove = buscar; });
+  barra.addEventListener('pointerup', () => { barra.onpointermove = null; });
+  const VELS = [1, 1.25, 1.5, 1.75, 2];
+  vel.onclick = () => { a.playbackRate = VELS[(VELS.indexOf(a.playbackRate) + 1) % VELS.length]; vel.textContent = a.playbackRate + '×'; };
+  return a;
+}
+
+/* ---------- Spotify (podcasts adicionados na página Notícias) ---------- */
+const SHOWS = [
+  { id: 'spot-g1', uri: 'spotify:show:7fzhxpt0RgWaLFYydsv2b4', nome: 'Resumão Diário — G1' },
+  { id: 'spot-band', uri: 'spotify:show:4Z5CoK9UJq3ykgLbcBTQwP', nome: '123 Segundos — BandNews' },
+];
+let spotifyPronto = false;
+window.onSpotifyIframeApiReady = api => {
+  spotifyPronto = true;
+  for (const s of SHOWS) {
+    const alvo = document.createElement('div'); $('#' + s.id).appendChild(alvo);
+    api.createController(alvo, { uri: s.uri, width: '100%', height: 152 }, ctl => {
+      Som.registrar(s.id, () => ctl.pause());
+      let tocando = false;
+      ctl.addListener('playback_update', e => {
+        const { isPaused, position, duration } = e.data || {};
+        const noFim = duration > 0 && position >= duration - 1500;
+        if (!isPaused && !noFim && !tocando) { tocando = true; Som.tocou(s.id); }
+        else if (tocando && (isPaused || noFim)) { tocando = false; if (noFim) Som.terminou(s.id); }
+      });
+    });
+  }
+};
+function carregarSpotify() {
+  const sc = document.createElement('script');
+  sc.src = 'https://open.spotify.com/embed/iframe-api/v1'; sc.async = true;
+  document.head.appendChild(sc);
+  setTimeout(() => {   // reserva: player simples, sem controle de fim de reprodução
+    if (spotifyPronto) return;
+    for (const s of SHOWS) $('#' + s.id).innerHTML = `<iframe title="${esc(s.nome)}" height="152" src="https://open.spotify.com/embed/show/${s.uri.split(':').pop()}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+  }, 10000);
+}
+
+/* ---------- Notícias ---------- */
+let notTimer = null;
+async function carregarNoticias() {
+  const el = $('#s-not');
+  try {
+    const d = await pegarJSON(NOTICIAS + 'data/hoje.json');
+    const itens = [];
+    const secs = (d.secoes || []).map(s => (s.itens || []).map(x => ({ ...x, secao: s.nome })));
+    while (secs.some(s => s.length)) for (const s of secs) if (s.length) itens.push(s.shift());
+    const ehHoje = d.data === chaveDia(new Date());
+    const ed = ehHoje ? 'Edição de hoje' : 'Edição de ' + new Date(d.data + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
+    el.innerHTML = `<div class="noticia">
+      <a class="not-manchete" href="${NOTICIAS}" target="_blank" rel="noopener" style="text-decoration:none">
+        <span class="chap">${esc(ed)} · Manchete</span>
+        <h3>${esc(d.manchete?.titulo || '')}</h3><p>${esc(d.manchete?.linha_fina || '')}</p></a>
+      <div class="not-giro">${itens.map((x, k) => `<a class="not-item ${k ? '' : 'on'}" href="${NOTICIAS}#${fold(x.secao)}" target="_blank" rel="noopener" style="text-decoration:none">
+        <div class="fonte"><b>${esc(x.secao)}</b> · ${esc(x.newsletter || '')}</div>
+        <h4>${esc(x.titulo)}</h4><p>${esc((Array.isArray(x.paragrafos) ? x.paragrafos : [x.paragrafos]).join(' '))}</p></a>`).join('')}</div>
+      <div class="not-rodape"><div class="not-pontos">${itens.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div>
+        <a class="link-ext" href="${NOTICIAS}" target="_blank" rel="noopener">Ler tudo ↗</a></div></div>`;
+    let k = 0;
+    clearInterval(notTimer);
+    notTimer = setInterval(() => {
+      if (document.hidden || !itens.length) return;
+      const its = el.querySelectorAll('.not-item'), pts = el.querySelectorAll('.not-pontos i');
+      its[k]?.classList.remove('on'); pts[k]?.classList.remove('on');
+      k = (k + 1) % itens.length;
+      its[k]?.classList.add('on'); pts[k]?.classList.add('on');
+    }, 7000);
+    // podcast do dia
+    if (d.audio && !Som.fontes.has('pod-dia')) {
+      criarPlayer($('#pod-dia'), { id: 'pod-dia', src: NOTICIAS + d.audio, titulo: 'Podcast do dia · Notícias', artista: `${d.data_extenso || ''}${d.audio_duracao ? ' · ' + d.audio_duracao : ''}`, duracao: d.audio_duracao, capaUrl: NOTICIAS + 'icon-512.png' });
+    } else if (!d.audio) $('#pod-dia').innerHTML = '<p class="muted">O podcast de hoje ainda não saiu.</p>';
+  } catch (e) {
+    el.innerHTML = `<div class="carregando erro">Não foi possível ler as Notícias (${esc(e.message)}).</div>`;
+    $('#pod-dia').innerHTML = '';
+  }
+}
+
+/* ---------- Homilia ---------- */
+const COR_LIT = { roxo: '#9b59d0', verde: '#2ecc71', branco: '#f4f1e8', vermelho: '#e74c3c', rosa: '#ff8fb8', preto: '#555', dourado: '#f1c40f' };
+async function carregarHomilia() {
+  const el = $('#s-hom');
+  try {
+    const h = await pegarJSON(HOMILIA + 'data/hoje.json');
+    const cor = COR_LIT[fold(h.cor)] || '#ccc';
+    const ehHoje = h.data === chaveDia(new Date());
+    el.innerHTML = `<div class="homilia">
+      <div class="hom-cab"><span class="cor" style="background:${cor};--c:${cor}"></span>
+        <div><h3>${esc(h.celebracao || 'Liturgia do dia')}</h3><small>${esc([ehHoje ? '' : h.data_extenso, h.tempo, h.ano, h.cor && 'cor ' + h.cor].filter(Boolean).join(' · '))}</small></div></div>
+      <div id="hom-player"></div>
+      <div class="leit">${(h.leituras || []).map(l => `<span>${esc(l.tipo)} <b>${esc(l.ref)}</b></span>`).join('')}</div>
+      ${h.viver ? `<p class="viver"><em>Para viver hoje</em>${esc(h.viver)}</p>` : ''}
+      <a class="link-ext" href="${HOMILIA}" target="_blank" rel="noopener">Abrir a Homilia completa ↗</a></div>`;
+    if (h.audio) criarPlayer($('#hom-player'), { id: 'homilia', src: HOMILIA + h.audio, titulo: 'Homilia · ' + (h.celebracao || 'Liturgia do dia'), artista: `${h.data_extenso || ''}${h.audio_duracao ? ' · ' + h.audio_duracao : ''}`, duracao: h.audio_duracao, capaUrl: HOMILIA + 'icon-512.png' });
+    else $('#hom-player').innerHTML = '<p class="muted">O áudio de hoje ainda não está disponível.</p>';
+  } catch (e) {
+    el.innerHTML = `<div class="carregando erro">Não foi possível ler a Homilia (${esc(e.message)}).</div>`;
+  }
+}
+
+/* =========================================================
+   Início
+   ========================================================= */
+const q1 = new Giro($('#q1'), i => {
+  $('#q1-rot').textContent = ['Hoje', 'Previsão do tempo', 'Conexão'][i];
+  if (i === 2) aoMostrarRede();
+});
+const q4 = new Giro($('#q4'));
+
+relogio(); setInterval(relogio, 1000);
+renderCal(); renderRede();
+carregarTempo(); identificarRede();
+carregarAgenda(); carregarSessao(); carregarNoticias(); carregarHomilia(); carregarSpotify();
+
+let diaAtual = chaveDia(new Date());
+setInterval(() => {
+  const d = chaveDia(new Date());
+  if (d !== diaAtual) { diaAtual = d; calDesloc = 0; renderCal(); carregarNoticias(); carregarHomilia(); }
+  if (agenda) renderAgenda();
+}, 60e3);
+setInterval(carregarTempo, 20 * 60e3);
+setInterval(carregarAgenda, 10 * 60e3);
+setInterval(carregarSessao, 60 * 60e3);
+setInterval(() => { if (!Som.ativa) { carregarNoticias(); carregarHomilia(); } }, 30 * 60e3);
+
+/* ---------- instalação (PWA) ---------- */
+let pedidoInstalar = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; $('#instalar').hidden = false; });
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (ios && !instalado) $('#instalar').hidden = false;
+$('#instalar').onclick = async () => {
+  if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; $('#instalar').hidden = true; }
+  else $('#folha').hidden = false;
+};
+$('#folha-ok').onclick = () => { $('#folha').hidden = true; };
+addEventListener('appinstalled', () => { $('#instalar').hidden = true; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

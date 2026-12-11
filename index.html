@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meu Dashboard</title>
+<meta name="description" content="Painel pessoal: calendário, tempo, rede, agenda, Sessão, notícias, podcasts e Homilia">
+<meta name="theme-color" content="#0b0d1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="fundo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="topo">
+  <div>
+    <h1>Meu Dashboard</h1>
+    <div class="sub" id="saudacao">&nbsp;</div>
+  </div>
+  <div class="dir">
+    <button class="botao" id="instalar" hidden>⬇ Instalar app</button>
+    <div class="relogio" id="relogio">--:--</div>
+  </div>
+</header>
+
+<main class="grade">
+  <!-- Q1: calendário / tempo / rede -->
+  <section class="card vidro" id="q1" aria-label="Calendário, tempo e rede">
+    <div class="cab">
+      <span class="rot" id="q1-rot">Hoje</span>
+      <div class="abas" role="tablist">
+        <button data-i="0" class="on">Calendário<span class="prog"><i></i></span></button>
+        <button data-i="1">Tempo<span class="prog"><i></i></span></button>
+        <button data-i="2">Rede<span class="prog"><i></i></span></button>
+      </div>
+    </div>
+    <div class="palco">
+      <div class="slide on" data-dur="14000" id="s-cal"><div class="carregando">…</div></div>
+      <div class="slide" data-dur="14000" id="s-tempo"><div class="carregando">Buscando a previsão…</div></div>
+      <div class="slide" data-dur="14000" id="s-rede"><div class="carregando">Verificando a conexão…</div></div>
+    </div>
+  </section>
+
+  <!-- Q2: agenda -->
+  <section class="card vidro" id="q2" aria-label="Agenda do dia">
+    <div class="cab">
+      <span class="rot">Agenda do dia</span>
+      <a class="link-ext" href="https://calendar.google.com/calendar/r/day" target="_blank" rel="noopener">Abrir agenda ↗</a>
+    </div>
+    <div class="palco" style="position:relative"><div class="agenda" id="agenda"><div class="carregando">Carregando a agenda…</div></div></div>
+  </section>
+
+  <!-- Q3: Sessão -->
+  <section class="card vidro" id="q3" aria-label="Recém-adicionados na Sessão">
+    <div class="sessao-fundo" id="ss-fundo"></div>
+    <div class="cab">
+      <span class="rot">Sessão · recém-adicionados</span>
+      <a class="link-ext" href="https://adrianobarrosc.github.io/Sessao/" target="_blank" rel="noopener">Abrir Sessão ↗</a>
+    </div>
+    <div class="palco" id="ss-palco"><div class="carregando">Carregando o catálogo…</div></div>
+    <div class="ss-nav">
+      <div class="barras" id="ss-barras"></div>
+      <div class="setas">
+        <button class="botao" id="ss-ant" aria-label="Anterior">‹</button>
+        <button class="botao" id="ss-pau" aria-label="Pausar">❚❚</button>
+        <button class="botao" id="ss-prox" aria-label="Próximo">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q4: notícias / podcasts / homilia -->
+  <section class="card vidro" id="q4" aria-label="Notícias, podcasts e Homilia">
+    <div class="cab">
+      <div class="abas" role="tablist">
+        <button data-i="0" class="on">Notícias<span class="prog"><i></i></span></button>
+        <button data-i="1">Podcasts<span class="prog"><i></i></span></button>
+        <button data-i="2">Homilia<span class="prog"><i></i></span></button>
+      </div>
+      <span class="trava" id="trava">⏸ Alternância pausada <button id="retomar">retomar</button></span>
+    </div>
+    <div class="palco">
+      <div class="slide on" data-dur="35000" id="s-not"><div class="carregando">Carregando as notícias…</div></div>
+      <div class="slide" data-dur="20000" id="s-pod">
+        <div class="pods">
+          <div id="pod-dia"><div class="carregando">Carregando o podcast do dia…</div></div>
+          <span class="rot">Também no ar · Spotify</span>
+          <div class="spots"><div class="spot" id="spot-g1"></div><div class="spot" id="spot-band"></div></div>
+        </div>
+      </div>
+      <div class="slide" data-dur="20000" id="s-hom"><div class="carregando">Carregando a liturgia…</div></div>
+    </div>
+  </section>
+</main>
+
+<div class="folha" id="folha" hidden>
+  <div class="caixa vidro">
+    <b>Instalar o Meu Dashboard</b>
+    <ol>
+      <li>Toque em <b>Compartilhar</b> no Safari.</li>
+      <li>Escolha <b>Adicionar à Tela de Início</b>.</li>
+      <li>Toque em <b>Adicionar</b>.</li>
+    </ol>
+    <button class="botao prim" id="folha-ok">Entendi</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
