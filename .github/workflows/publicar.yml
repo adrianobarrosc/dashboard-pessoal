@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '7,37 * * * *'   # a cada 30 minutos: atualiza a agenda
+    - cron: '7,37 * * * *'   # a cada 30 minutos: atualiza a agenda e as notícias
   workflow_dispatch:
 
 permissions:
@@ -35,11 +35,16 @@ jobs:
         run: |
           cd scripts && npm install --no-audit --no-fund --silent && cd ..
           node scripts/agenda.mjs data/agenda.json
+      - name: Ler feeds RSS (feeds.opml)
+        env:
+          INOREADER_FEEDS: ${{ secrets.INOREADER_FEEDS }}
+        run: node scripts/feeds.mjs data/feeds.json || echo "Falha ao ler os feeds; o site usa as newsletters."
       - name: Montar site
         run: |
           mkdir -p _site
           cp -r index.html styles.css app.js sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png _site/
-          if [ -f data/agenda.json ]; then mkdir -p _site/data && cp data/agenda.json _site/data/; fi
+          mkdir -p _site/data
+          for f in agenda feeds; do if [ -f data/$f.json ]; then cp data/$f.json _site/data/; fi; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

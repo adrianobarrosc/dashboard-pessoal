@@ -99,7 +99,8 @@ aplicarPaleta(); setInterval(aplicarPaleta, 2 * 60e3);
 class Giro {
   constructor(card, aoMostrar) {
     this.abas = [...card.querySelectorAll('.abas button')];
-    this.slides = [...card.querySelectorAll('.palco > .slide')];
+    this.slides = [...card.querySelectorAll(':scope > .palco > .slide')];
+    this.abas = [...card.querySelectorAll(':scope > .cab .abas button')];
     this.i = 0; this.segura = false; this.aoMostrar = aoMostrar;
     this.abas.forEach((b, i) => b.addEventListener('click', () => this.ir(i)));
     this.slides.forEach((s, k) => { s.inert = k !== 0; });
@@ -518,7 +519,7 @@ function renderAgenda() {
 }
 
 /* =========================================================
-   Q3 · Sessão — recém-adicionados em apresentação de slides
+   Quadrante grande · Entretenimento (recém-adicionados da Sessão)
    ========================================================= */
 const KIND = { filmes: 'Filme', streaming: 'Série', leitura: 'Leitura', games: 'Jogo' };
 const ICO = { filmes: '🎬', streaming: '📺', leitura: '📚', games: '🎮' };
@@ -528,15 +529,14 @@ const capa = (it, tam = 'w500') => {
   const c = it.visual?.cover; if (!c) return '';
   return /^https?:/.test(c) ? c : SESSAO + c;
 };
-const ss = { itens: [], i: 0, t: null, pausado: false, fundo: 0 };
-const SS_DUR = 30000;
+const ss = { itens: [], i: 0, t: null, pausado: false };
+const SS_DUR = 10000;                                         // 14 títulos × 10 s = 140 s
+const COTA = { filmes: 4, streaming: 6, leitura: 3, games: 1 };
 async function carregarSessao() {
   try {
     const d = await pegarJSON(SESSAO + 'data.json', false);
     const todos = Object.entries(d.sources || {}).flatMap(([k, s]) => (s.items || []).map(it => ({ ...it, media: it.media || k })));
-    // 30 recém-adicionados: 8 filmes, 16 séries, 4 livros e 2 jogos (os mais recentes de cada tipo;
-    // se faltar título com data de entrada, completa com outros do catálogo daquele tipo)
-    const COTA = { filmes: 8, streaming: 16, leitura: 4, games: 2 };
+    // os mais recentes de cada tipo; se faltar título com data de entrada, completa com outros do catálogo daquele tipo
     const grupos = [];
     for (const [media, n] of Object.entries(COTA)) {
       const doTipo = todos.filter(it => it.media === media);
@@ -545,84 +545,92 @@ async function carregarSessao() {
         .slice(0, n - novos.length).map(it => ({ ...it, doCatalogo: true }));
       grupos.push([...novos, ...resto]);
     }
-    // intercala os tipos proporcionalmente (uma série a cada ~2 slides, um jogo a cada ~15…)
-    const lista = grupos.flatMap(g => g.map((it, k) => ({ it, pos: (k + 0.5) / g.length })))
+    ss.itens = grupos.flatMap(g => g.map((it, k) => ({ it, pos: (k + 0.5) / g.length })))
       .sort((a, b) => a.pos - b.pos).map(x => x.it);
-    ss.itens = lista; ss.i = 0;
-    $('#ss-barras').innerHTML = lista.map(() => '<i><b></b></i>').join('');
-    mostrarSessao(0);
+    $('#ss-barras').innerHTML = ss.itens.map(() => '<i><b></b></i>').join('');
+    mostrarSessao(qd?.i === 2 ? ss.i : 0, qd?.i !== 2);
   } catch (e) {
     $('#ss-palco').innerHTML = `<div class="carregando erro">Não foi possível ler a Sessão (${esc(e.message)}).</div>`;
   }
 }
 function slideSessao(it) {
   const uid = it.media + '|' + fold(it.title);
-  const c = capa(it);
+  const c = capa(it, 'w780');
   const meta = [it.year, it.creator, it.tmdb?.rating ? `★ ${it.tmdb.rating.toFixed(1)}` : (it.game?.metacritic ? `Metacritic ${it.game.metacritic}` : ''), it.lists?.[0]].filter(Boolean);
   const sin = it.synopsis || it.extSummary?.text || it.tmdb?.overview || '';
-  const onde = (it.tmdb?.watch?.flatrate || []).slice(0, 3);
+  const onde = (it.tmdb?.watch?.flatrate || []).slice(0, 4);
+  const p = it.tmdb?.people || {};
+  const pess = [p.dir?.length ? `<span>${it.media === 'streaming' ? 'Criação' : 'Direção'}: <b>${p.dir.slice(0, 2).map(esc).join(', ')}</b></span>` : '',
+    p.cast?.length ? `<span>Elenco: <b>${p.cast.slice(0, 4).map(esc).join(', ')}</b></span>` : ''].filter(Boolean).join(' · ');
   return `<a class="ss" href="${SESSAO}?item=${encodeURIComponent(uid)}" target="_blank" rel="noopener">
     <div class="capa ${c ? '' : 'sem'}" ${c ? `style="background-image:url('${c.replace(/'/g, '%27')}')"` : ''}>${c ? '' : ICO[it.media] || '🎞️'}</div>
     <div class="info">
       <span class="tipo">${ICO[it.media] || ''} ${KIND[it.media] || ''} · ${it.doCatalogo || !it.addedAt ? 'do catálogo' : 'adicionado ' + relativo(it.addedAt)}</span>
       <h2>${esc(it.tmdb?.name && fold(it.tmdb.name) !== fold(it.title) && it.title.length > 60 ? it.tmdb.name : it.title)}</h2>
       ${meta.length ? `<div class="meta">${meta.map(esc).join(' · ')}</div>` : ''}
-      ${it.genres?.length ? `<div class="gen">${it.genres.slice(0, 4).map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
+      ${it.genres?.length ? `<div class="gen">${it.genres.slice(0, 5).map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
       ${sin ? `<p class="sin" data-fit>${esc(sin)}</p>` : ''}
-      ${onde.length ? `<div class="onde">Assinatura: ${onde.map(p => p.logo ? `<img src="${TMDB}w92${encodeURI(p.logo)}" alt="${esc(p.name)}" title="${esc(p.name)}">` : esc(p.name)).join('')}</div>` : ''}
+      ${pess ? `<div class="pess">${pess}</div>` : ''}
+      ${onde.length ? `<div class="onde">Assinatura: ${onde.map(o => o.logo ? `<img src="${TMDB}w92${encodeURI(o.logo)}" alt="${esc(o.name)}" title="${esc(o.name)}">` : esc(o.name)).join('')}</div>` : ''}
     </div></a>`;
 }
-function mostrarSessao(i) {
+function mostrarSessao(i, semTimer) {
   const n = ss.itens.length; if (!n) return;
   ss.i = (i + n) % n;
   const it = ss.itens[ss.i];
   const palco = $('#ss-palco');
   const novo = document.createElement('div');
-  novo.className = 'slide'; novo.innerHTML = slideSessao(it);
+  novo.className = 'ss-slide'; novo.innerHTML = slideSessao(it);
   palco.querySelector('.carregando')?.remove();
   palco.appendChild(novo);
   encaixar(novo);
   requestAnimationFrame(() => requestAnimationFrame(() => novo.classList.add('on')));
   [...palco.children].slice(0, -1).forEach(v => { v.classList.remove('on'); setTimeout(() => v.remove(), 700); });
-  // fundo desfocado com a capa
   const f = $('#ss-fundo'); const c = capa(it, 'w780');
   const camada = document.createElement('div');
   if (c) camada.style.backgroundImage = `url('${c.replace(/'/g, '%27')}')`;
   f.appendChild(camada); requestAnimationFrame(() => camada.classList.add('on'));
   [...f.children].slice(0, -1).forEach(v => { v.classList.remove('on'); setTimeout(() => v.remove(), 1100); });
-  // pré-carrega a próxima capa
-  const prox = ss.itens[(ss.i + 1) % n]; if (prox && capa(prox)) { new Image().src = capa(prox); }
-  // barras de progresso
+  const prox = ss.itens[(ss.i + 1) % n]; if (prox && capa(prox, 'w780')) { new Image().src = capa(prox, 'w780'); }
+  const roda = !ss.pausado && !semTimer && !document.hidden && qd?.i === 2;
   [...$('#ss-barras').children].forEach((b, k) => {
     b.classList.toggle('feita', k < ss.i);
     const x = b.firstChild; x.style.transition = 'none'; x.style.width = '0';
-    if (k === ss.i && !ss.pausado) { void x.offsetWidth; x.style.transition = `width ${SS_DUR}ms linear`; x.style.width = '100%'; }
+    if (k === ss.i && roda) { void x.offsetWidth; x.style.transition = `width ${SS_DUR}ms linear`; x.style.width = '100%'; }
   });
   clearTimeout(ss.t);
-  if (!ss.pausado && !document.hidden) ss.t = setTimeout(() => mostrarSessao(ss.i + 1), SS_DUR);
+  if (roda) ss.t = setTimeout(() => mostrarSessao(ss.i + 1), SS_DUR);
 }
 $('#ss-ant').onclick = () => mostrarSessao(ss.i - 1);
 $('#ss-prox').onclick = () => mostrarSessao(ss.i + 1);
 $('#ss-pau').onclick = () => { ss.pausado = !ss.pausado; $('#ss-pau').textContent = ss.pausado ? '▶' : '❚❚'; mostrarSessao(ss.i); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ss.itens.length) mostrarSessao(ss.i); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ss.itens.length && qd?.i === 2) mostrarSessao(ss.i); });
 
 /* =========================================================
-   Q4 · Áudio: um só toca por vez e a alternância espera o fim
+   Áudio: um só toca por vez. Enquanto toca, o sub-quadrante não muda;
+   se pausar e não retomar em 15 s, a alternância volta.
    ========================================================= */
+const ESPERA_PAUSA = 15000;
 const Som = {
-  fontes: new Map(), ativa: null,
+  fontes: new Map(), ativa: null, espera: null,
   registrar(id, pausar) { this.fontes.set(id, pausar); },
   tocou(id) {
     for (const [k, pausar] of this.fontes) if (k !== id) { try { pausar(); } catch {} }
-    this.ativa = id; this.travar(true);
+    clearTimeout(this.espera); this.ativa = id; this.travar(true, '⏸ Alternância pausada enquanto o áudio toca');
+  },
+  pausou(id) {
+    if (this.ativa !== id) return;
+    clearTimeout(this.espera);
+    this.travar(true, '⏸ Áudio pausado · a alternância volta em 15 s');
+    this.espera = setTimeout(() => { if (this.ativa === id) { this.ativa = null; this.travar(false); } }, ESPERA_PAUSA);
   },
   terminou(id) {
     if (this.ativa !== id) return;
-    this.ativa = null; this.travar(false); q4.proximo();
+    clearTimeout(this.espera); this.ativa = null; this.travar(false); qd.proximo();
   },
-  travar(v) { q4.segurar(v); $('#trava').classList.toggle('on', v); },
+  travar(v, txt) { qd.segurar(v); $('#trava').classList.toggle('on', v); if (txt) $('#trava-txt').textContent = txt; },
 };
-$('#retomar').onclick = () => { Som.ativa = null; Som.travar(false); };
+$('#retomar').onclick = () => { clearTimeout(Som.espera); Som.ativa = null; Som.travar(false); };
 
 const ICO_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>';
 const ICO_PAUSA = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/></svg>';
@@ -647,7 +655,10 @@ function criarPlayer(el, { id, src, titulo, artista, duracao, capaUrl }) {
       navigator.mediaSession.setActionHandler('seekforward', () => { a.currentTime = Math.min(a.duration || 0, a.currentTime + 15); });
     }
   });
-  a.addEventListener('pause', () => { box.classList.remove('tocando'); btn.innerHTML = ICO_PLAY; btn.setAttribute('aria-label', 'Tocar'); });
+  a.addEventListener('pause', () => {
+    box.classList.remove('tocando'); btn.innerHTML = ICO_PLAY; btn.setAttribute('aria-label', 'Tocar');
+    if (!a.ended) Som.pausou(id);
+  });
   a.addEventListener('ended', () => { a.currentTime = 0; Som.terminou(id); });
   a.addEventListener('timeupdate', () => {
     barra.firstChild.style.width = (a.duration ? a.currentTime / a.duration * 100 : 0) + '%';
@@ -662,7 +673,7 @@ function criarPlayer(el, { id, src, titulo, artista, duracao, capaUrl }) {
   return a;
 }
 
-/* ---------- Spotify (podcasts adicionados na página Notícias) ---------- */
+/* ---------- Spotify (podcasts da página Notícias) ---------- */
 const SHOWS = [
   { id: 'spot-g1', uri: 'spotify:show:7fzhxpt0RgWaLFYydsv2b4', nome: 'Resumão Diário — G1' },
   { id: 'spot-band', uri: 'spotify:show:4Z5CoK9UJq3ykgLbcBTQwP', nome: '123 Segundos — BandNews' },
@@ -683,7 +694,7 @@ window.onSpotifyIframeApiReady = api => {
         const { isPaused, position, duration } = e.data || {};
         const noFim = duration > 0 && position >= duration - 1500;
         if (!isPaused && !noFim && !tocando) { tocando = true; Som.tocou(s.id); document.querySelector(`.spot-abas [data-s="${s.id}"]`)?.click(); }
-        else if (tocando && (isPaused || noFim)) { tocando = false; if (noFim) Som.terminou(s.id); }
+        else if (tocando && (isPaused || noFim)) { tocando = false; noFim ? Som.terminou(s.id) : Som.pausou(s.id); }
       });
     });
   }
@@ -692,74 +703,120 @@ function carregarSpotify() {
   const sc = document.createElement('script');
   sc.src = 'https://open.spotify.com/embed/iframe-api/v1'; sc.async = true;
   document.head.appendChild(sc);
-  setTimeout(() => {   // reserva: player simples, sem controle de fim de reprodução
+  setTimeout(() => {   // reserva: player simples, sem controle de pausa/fim
     if (spotifyPronto) return;
     for (const s of SHOWS) $('#' + s.id).innerHTML = `<iframe title="${esc(s.nome)}" height="152" src="https://open.spotify.com/embed/show/${s.uri.split(':').pop()}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
   }, 10000);
 }
 
-/* ---------- Notícias ---------- */
-let notTimer = null;
-async function carregarNoticias() {
-  const el = $('#s-not');
+/* =========================================================
+   Quadrante grande · Notícias (Inoreader: 3 mais recentes de cada pasta)
+   ========================================================= */
+const NT_DUR = 10000;
+const nt = { itens: [], pastas: [], i: 0, t: null };
+function quando(iso) {
+  if (!iso) return '';
+  const min = Math.round((Date.now() - Date.parse(iso)) / 60e3);
+  if (!isFinite(min)) return '';
+  if (min < 60) return `há ${Math.max(1, min)} min`;
+  if (min < 24 * 60) return `há ${Math.round(min / 60)} h`;
+  return new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+}
+async function carregarFeeds() {
+  let pastas = null, origem = '';
+  try {
+    const r = await fetch('data/feeds.json?v=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) { const d = await r.json(); pastas = d.pastas; origem = d.geradoEm ? `Feeds RSS · atualizado às ${hhmm(new Date(d.geradoEm))}` : 'Feeds RSS'; }
+  } catch {}
+  if (!pastas?.length) {
+    // reserva enquanto o Inoreader não está configurado: newsletters da página Notícias
+    try {
+      const d = await pegarJSON(NOTICIAS + 'data/hoje.json');
+      pastas = (d.secoes || []).map(s => ({ nome: s.nome, itens: (s.itens || []).slice(0, 3).map(x => ({
+        titulo: x.titulo, fonte: x.newsletter, link: NOTICIAS, data: d.gerado_em,
+        resumo: (Array.isArray(x.paragrafos) ? x.paragrafos : [x.paragrafos]).join(' ') })) }));
+      origem = 'Newsletters da página Notícias (feeds RSS indisponíveis)';
+    } catch (e) { $('#not-giro').innerHTML = `<div class="carregando erro">Não foi possível ler as notícias (${esc(e.message)}).</div>`; return; }
+  }
+  nt.pastas = pastas.filter(p => p.itens?.length);
+  nt.itens = nt.pastas.flatMap((p, pi) => p.itens.slice(0, 3).map(x => ({ ...x, pasta: p.nome, pi })));
+  $('#not-atual').textContent = origem;
+  $('#pastas').innerHTML = nt.pastas.map((p, k) => `<span data-p="${k}">${esc(p.nome)}</span>`).join('');
+  $('#not-pontos').innerHTML = nt.itens.map((x, k) => `<i class="${k && x.pi !== nt.itens[k - 1].pi ? 'sep' : ''}"></i>`).join('');
+  $('#not-giro').innerHTML = nt.itens.map((x, k) => `<a class="nt ${x.imagem ? 'img' : ''}" href="${esc(x.link || '#')}" target="_blank" rel="noopener">
+      <div class="tx">
+        <div class="fonte"><b>${esc(x.pasta)}</b>${x.fonte ? ' · ' + esc(x.fonte) : ''}${x.data ? ' · ' + esc(quando(x.data)) : ''}</div>
+        <h3>${esc(x.titulo)}</h3>
+        ${x.resumo ? `<p data-fit>${esc(x.resumo)}</p>` : ''}
+      </div>
+      ${x.imagem ? `<div class="foto" style="background-image:url('${esc(x.imagem).replace(/'/g, '%27')}')"></div>` : ''}
+    </a>`).join('');
+  encaixar($('#not-giro'));
+  mostrarNoticia(qd?.i === 0 ? Math.min(nt.i, nt.itens.length - 1) : 0, qd?.i !== 0);
+}
+function mostrarNoticia(i, semTimer) {
+  const n = nt.itens.length; if (!n) return;
+  nt.i = (i + n) % n;
+  document.querySelectorAll('#not-giro .nt').forEach((el, k) => el.classList.toggle('on', k === nt.i));
+  document.querySelectorAll('#not-pontos i').forEach((el, k) => el.classList.toggle('on', k === nt.i));
+  document.querySelectorAll('#pastas span').forEach((el, k) => el.classList.toggle('on', k === nt.itens[nt.i].pi));
+  clearTimeout(nt.t);
+  if (!semTimer && !document.hidden && qd?.i === 0) nt.t = setTimeout(() => mostrarNoticia(nt.i + 1), NT_DUR);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && qd?.i === 0) mostrarNoticia(nt.i); });
+
+/* podcast do dia (página Notícias) */
+let podAtual = null;
+async function carregarPodcastDia() {
   try {
     const d = await pegarJSON(NOTICIAS + 'data/hoje.json');
-    const itens = [];
-    const secs = (d.secoes || []).map(s => (s.itens || []).map(x => ({ ...x, secao: s.nome })));
-    while (secs.some(s => s.length)) for (const s of secs) if (s.length) itens.push(s.shift());
-    const ehHoje = d.data === chaveDia(new Date());
-    const ed = ehHoje ? 'Edição de hoje' : 'Edição de ' + new Date(d.data + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'short' });
-    el.innerHTML = `<div class="noticia">
-      <a class="not-manchete" href="${NOTICIAS}" target="_blank" rel="noopener" style="text-decoration:none">
-        <span class="chap">${esc(ed)} · Manchete</span>
-        <h3>${esc(d.manchete?.titulo || '')}</h3><p>${esc(d.manchete?.linha_fina || '')}</p></a>
-      <div class="not-giro">${itens.map((x, k) => `<a class="not-item ${k ? '' : 'on'}" href="${NOTICIAS}#${fold(x.secao)}" target="_blank" rel="noopener" style="text-decoration:none">
-        <div class="fonte"><b>${esc(x.secao)}</b> · ${esc(x.newsletter || '')}</div>
-        <h4>${esc(x.titulo)}</h4><p data-fit>${esc((Array.isArray(x.paragrafos) ? x.paragrafos : [x.paragrafos]).join(' '))}</p></a>`).join('')}</div>
-      <div class="not-rodape"><div class="not-pontos">${itens.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div>
-        <a class="link-ext" href="${NOTICIAS}" target="_blank" rel="noopener">Ler tudo ↗</a></div></div>`;
-    encaixar(el);
-    let k = 0;
-    clearInterval(notTimer);
-    notTimer = setInterval(() => {
-      if (document.hidden || !itens.length) return;
-      const its = el.querySelectorAll('.not-item'), pts = el.querySelectorAll('.not-pontos i');
-      its[k]?.classList.remove('on'); pts[k]?.classList.remove('on');
-      k = (k + 1) % itens.length;
-      its[k]?.classList.add('on'); pts[k]?.classList.add('on');
-    }, 10000);
-    // podcast do dia
-    if (d.audio && !Som.fontes.has('pod-dia')) {
+    if (d.audio && d.audio !== podAtual && Som.ativa !== 'pod-dia') {
+      podAtual = d.audio; Som.fontes.delete('pod-dia');
       criarPlayer($('#pod-dia'), { id: 'pod-dia', src: NOTICIAS + d.audio, titulo: 'Podcast do dia · Notícias', artista: `${d.data_extenso || ''}${d.audio_duracao ? ' · ' + d.audio_duracao : ''}`, duracao: d.audio_duracao, capaUrl: NOTICIAS + 'icon-512.png' });
     } else if (!d.audio) $('#pod-dia').innerHTML = '<p class="muted">O podcast de hoje ainda não saiu.</p>';
-  } catch (e) {
-    el.innerHTML = `<div class="carregando erro">Não foi possível ler as Notícias (${esc(e.message)}).</div>`;
-    $('#pod-dia').innerHTML = '';
-  }
+  } catch { $('#pod-dia').innerHTML = '<p class="muted">Podcast do dia indisponível.</p>'; }
 }
 
-/* ---------- Homilia ---------- */
+/* =========================================================
+   Quadrante grande · Homilia
+   ========================================================= */
 const COR_LIT = { roxo: '#9b59d0', verde: '#2ecc71', branco: '#f4f1e8', vermelho: '#e74c3c', rosa: '#ff8fb8', preto: '#555', dourado: '#f1c40f' };
 async function carregarHomilia() {
+  if (Som.ativa === 'homilia') return;          // não recarrega no meio da reprodução
   const el = $('#s-hom');
   try {
     const h = await pegarJSON(HOMILIA + 'data/hoje.json');
     const cor = COR_LIT[fold(h.cor)] || '#ccc';
     const ehHoje = h.data === chaveDia(new Date());
-    el.innerHTML = `<div class="homilia">
+    Som.fontes.delete('homilia');
+    el.innerHTML = `<div class="hom">
       <div class="hom-cab"><span class="cor" style="background:${cor};--c:${cor}"></span>
-        <div><h3>${esc(h.celebracao || 'Liturgia do dia')}</h3><small>${esc([ehHoje ? '' : h.data_extenso, h.tempo, h.ano, h.cor && 'cor ' + h.cor].filter(Boolean).join(' · '))}</small></div></div>
+        <div><h3>${esc(h.celebracao || 'Liturgia do dia')}</h3><small>${esc([h.data_extenso, h.tempo, h.ano, h.cor && 'cor ' + h.cor].filter(Boolean).join(' · '))}${ehHoje ? '' : ' (última disponível)'}</small></div></div>
       <div id="hom-player"></div>
-      <div class="leit">${(h.leituras || []).map(l => `<span>${esc(l.tipo)} <b>${esc(l.ref)}</b></span>`).join('')}</div>
-      ${h.viver ? `<em class="viver-rot">Para viver hoje</em><p class="viver" data-fit>${esc(h.viver)}</p>` : ''}
-      <a class="link-ext" href="${HOMILIA}" target="_blank" rel="noopener">Abrir a Homilia completa ↗</a></div>`;
-    encaixar(el);
+      <div class="leits">${(h.leituras || []).map(l => `<div class="leit-c"><small>${esc(l.tipo)}</small><b>${esc(l.ref)}</b>${l.resumo ? `<p data-fit>${esc(l.resumo)}</p>` : ''}</div>`).join('')}</div>
+      <div class="duas">
+        ${(h.dsi || []).length ? `<div class="bloco"><em>À luz da Doutrina Social</em><p data-fit>${esc(h.dsi.join(' '))}</p></div>` : ''}
+        ${h.viver ? `<div class="bloco"><em>Para viver hoje</em><p data-fit>${esc(h.viver)}</p></div>` : ''}
+      </div>
+    </div>`;
     if (h.audio) criarPlayer($('#hom-player'), { id: 'homilia', src: HOMILIA + h.audio, titulo: 'Homilia · ' + (h.celebracao || 'Liturgia do dia'), artista: `${h.data_extenso || ''}${h.audio_duracao ? ' · ' + h.audio_duracao : ''}`, duracao: h.audio_duracao, capaUrl: HOMILIA + 'icon-512.png' });
     else $('#hom-player').innerHTML = '<p class="muted">O áudio de hoje ainda não está disponível.</p>';
+    encaixar(el);
   } catch (e) {
     el.innerHTML = `<div class="carregando erro">Não foi possível ler a Homilia (${esc(e.message)}).</div>`;
   }
 }
+
+// Players de podcast crescem para ocupar os 40% do sub-quadrante de Notícias (152 a 352 px)
+function ajustarPodcasts() {
+  const area = document.querySelector('.pod-area'); if (!area) return;
+  const abas = document.querySelector('.spot-abas');
+  const extra = abas && getComputedStyle(abas).display !== 'none' ? abas.offsetHeight + 8 : 0;
+  const livre = area.clientHeight - 12 - extra;
+  const h = Math.max(152, Math.min(352, livre));
+  document.documentElement.style.setProperty('--pod-h', h + 'px');
+}
+addEventListener('resize', () => setTimeout(ajustarPodcasts, 160));
 
 /* =========================================================
    Início
@@ -768,23 +825,32 @@ const q1 = new Giro($('#q1'), i => {
   $('#q1-rot').textContent = ['Hoje', 'Previsão do tempo', 'Conexão'][i];
   if (i === 2) aoMostrarRede();
 });
-const q4 = new Giro($('#q4'));
+const LINKS = [['https://www.inoreader.com/', 'Abrir Inoreader ↗'], [HOMILIA, 'Abrir a Homilia ↗'], [SESSAO, 'Abrir a Sessão ↗']];
+const qd = new Giro($('#qd'), i => {
+  $('#qd').classList.toggle('ent', i === 2);
+  $('#qd-link').href = LINKS[i][0]; $('#qd-link').textContent = LINKS[i][1];
+  i === 0 ? mostrarNoticia(0) : clearTimeout(nt.t);
+  i === 2 ? mostrarSessao(0) : clearTimeout(ss.t);
+  requestAnimationFrame(() => encaixar($('#qd')));
+});
 
 relogio(); setInterval(relogio, 1000);
+ajustarPodcasts();
 renderCal(); renderRede();
 carregarTempo(); identificarRede();
-carregarAgenda(); carregarSessao(); carregarNoticias(); carregarHomilia(); carregarSpotify();
+carregarAgenda(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
 
 let diaAtual = chaveDia(new Date());
 setInterval(() => {
   const d = chaveDia(new Date());
-  if (d !== diaAtual) { diaAtual = d; calDesloc = 0; renderCal(); carregarNoticias(); carregarHomilia(); }
+  if (d !== diaAtual) { diaAtual = d; calDesloc = 0; renderCal(); carregarHomilia(); }
   if (agenda) renderAgenda();
 }, 60e3);
 setInterval(carregarTempo, 20 * 60e3);
 setInterval(carregarAgenda, 10 * 60e3);
 setInterval(carregarSessao, 60 * 60e3);
-setInterval(() => { if (!Som.ativa) { carregarNoticias(); carregarHomilia(); } }, 30 * 60e3);
+setInterval(carregarFeeds, 15 * 60e3);
+setInterval(() => { if (!Som.ativa) { carregarPodcastDia(); carregarHomilia(); } }, 30 * 60e3);
 
 /* ---------- instalação (PWA) ---------- */
 let pedidoInstalar = null;

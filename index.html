@@ -58,45 +58,47 @@
     <div class="palco" style="position:relative"><div class="agenda" id="agenda"><div class="carregando">Carregando a agenda…</div></div></div>
   </section>
 
-  <!-- Q3: Sessão -->
-  <section class="card vidro" id="q3" aria-label="Recém-adicionados na Sessão">
+  <!-- Quadrante grande à direita: Notícias / Homilia / Entretenimento -->
+  <section class="card vidro" id="qd" aria-label="Notícias, Homilia e Entretenimento">
     <div class="sessao-fundo" id="ss-fundo"></div>
-    <div class="cab">
-      <span class="rot">Sessão · recém-adicionados</span>
-      <a class="link-ext" href="https://adrianobarrosc.github.io/Sessao/" target="_blank" rel="noopener">Abrir Sessão ↗</a>
-    </div>
-    <div class="palco" id="ss-palco"><div class="carregando">Carregando o catálogo…</div></div>
-    <div class="ss-nav">
-      <div class="barras" id="ss-barras"></div>
-      <div class="setas">
-        <button class="botao" id="ss-ant" aria-label="Anterior">‹</button>
-        <button class="botao" id="ss-pau" aria-label="Pausar">❚❚</button>
-        <button class="botao" id="ss-prox" aria-label="Próximo">›</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Q4: notícias / podcasts / homilia -->
-  <section class="card vidro" id="q4" aria-label="Notícias, podcasts e Homilia">
     <div class="cab">
       <div class="abas" role="tablist">
         <button data-i="0" class="on">Notícias<span class="prog"><i></i></span></button>
-        <button data-i="1">Podcasts<span class="prog"><i></i></span></button>
-        <button data-i="2">Homilia<span class="prog"><i></i></span></button>
+        <button data-i="1">Homilia<span class="prog"><i></i></span></button>
+        <button data-i="2">Entretenimento<span class="prog"><i></i></span></button>
       </div>
-      <span class="trava" id="trava">⏸ Alternância pausada <button id="retomar">retomar</button></span>
+      <div class="cab-dir">
+        <span class="trava" id="trava"><span id="trava-txt">⏸ Alternância pausada</span> <button id="retomar">retomar</button></span>
+        <a class="link-ext" id="qd-link" href="https://www.inoreader.com/" target="_blank" rel="noopener">Abrir Inoreader ↗</a>
+      </div>
     </div>
     <div class="palco">
-      <div class="slide on" data-dur="60000" id="s-not"><div class="carregando">Carregando as notícias…</div></div>
-      <div class="slide" data-dur="60000" id="s-pod">
-        <div class="pods">
-          <div id="pod-dia"><div class="carregando">Carregando o podcast do dia…</div></div>
-          <span class="rot">Também no ar · Spotify</span>
-          <div class="spot-abas"><button class="on" data-s="spot-g1">Resumão Diário · G1</button><button data-s="spot-band">123 Segundos · BandNews</button></div>
-          <div class="spots"><div class="spot on" id="spot-g1"></div><div class="spot" id="spot-band"></div></div>
+      <div class="slide on" data-dur="150000" id="s-not">
+        <div class="not-area">
+          <div class="pastas" id="pastas"></div>
+          <div class="not-giro" id="not-giro"><div class="carregando">Carregando as notícias…</div></div>
+          <div class="not-rodape"><div class="not-pontos" id="not-pontos"></div><span class="fraco" id="not-atual"></span></div>
+        </div>
+        <div class="pod-area">
+          <div class="pod-dia" id="pod-dia"><div class="carregando">Carregando o podcast do dia…</div></div>
+          <div class="pod-spot">
+            <div class="spot-abas"><button class="on" data-s="spot-g1">Resumão Diário · G1</button><button data-s="spot-band">123 Segundos · BandNews</button></div>
+            <div class="spots"><div class="spot on" id="spot-g1"></div><div class="spot" id="spot-band"></div></div>
+          </div>
         </div>
       </div>
-      <div class="slide" data-dur="60000" id="s-hom"><div class="carregando">Carregando a liturgia…</div></div>
+      <div class="slide" data-dur="20000" id="s-hom"><div class="carregando">Carregando a liturgia…</div></div>
+      <div class="slide" data-dur="140000" id="s-ent">
+        <div class="ent-palco" id="ss-palco"><div class="carregando">Carregando o catálogo…</div></div>
+        <div class="ss-nav">
+          <div class="barras" id="ss-barras"></div>
+          <div class="setas">
+            <button class="botao" id="ss-ant" aria-label="Anterior">‹</button>
+            <button class="botao" id="ss-pau" aria-label="Pausar">❚❚</button>
+            <button class="botao" id="ss-prox" aria-label="Próximo">›</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
