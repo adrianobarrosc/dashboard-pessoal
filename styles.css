@@ -452,3 +452,14 @@ body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;ba
 .res-ok{display:flex;flex-wrap:wrap;gap:6px}
 .res-ok a,.res-ok span{font-size:12px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--txt2);text-decoration:none}
 @media (max-width:520px){ .res-faixas{grid-template-columns:1fr} }
+
+/* notícias com foto: nada vaza para a área dos podcasts */
+.not-area,.not-giro,.nt,.pod-area{overflow:hidden}
+.nt.img .foto{max-height:100%}
+@container qd (max-width:560px){
+  .nt.img{grid-template-columns:minmax(0,1fr) 110px;grid-template-rows:minmax(0,1fr)}
+  .nt.img .foto{height:110px;align-self:start}
+}
+@container qd (min-width:561px){
+  .nt.img .foto{align-self:stretch}
+}
