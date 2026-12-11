@@ -11,7 +11,7 @@ const SENHA = process.env.AGENDA_SENHA || '';
 const SAIDA = process.argv[2] || 'data/agenda.json';
 if (!ICS.length || !SENHA) { console.log('AGENDA_ICS ou AGENDA_SENHA ausentes: agenda não gerada.'); process.exit(0); }
 
-const CORES = ['#7fd4ff', '#ff9db0', '#7ef0b0', '#ffd27a', '#c3a6ff', '#ffb37a'];
+const CORES = ['#9ec3d8', '#d6a3a8', '#9fd3b4', '#d9bf8c', '#b9a8d6', '#d8ab8a'];
 const agora = new Date();
 const de = new Date(agora); de.setDate(de.getDate() - 1); de.setHours(0, 0, 0, 0);
 const ate = new Date(agora); ate.setDate(ate.getDate() + 15);

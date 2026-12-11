@@ -50,6 +50,50 @@ let encaixeT; addEventListener('resize', () => { clearTimeout(encaixeT); encaixe
 const fmtSeg = s => !isFinite(s) ? '0:00' : `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
 
 /* =========================================================
+   Cores ao longo do dia: tons sóbrios que esquentam e escurecem
+   à tarde e à noite, com filtro âmbar contra a luz azul
+   ========================================================= */
+const NOITE = { base1: '#120e0b', base2: '#1a140f', base3: '#080605', b1: '#3d2b1d', b2: '#33251d', b3: '#2e271d', b4: '#4a331d', bop: .40,
+  txt: '#e8dccb', realce: '#d2a877', acento: '#b0704c', dourado: '#d4aa6c', rosa: '#c99a85', ok: '#b8c48e', filtro: 1 };
+const PALETAS = [
+  [0, NOITE],
+  [5, { ...NOITE, filtro: .8 }],
+  [6.5, { base1: '#171a20', base2: '#221f24', base3: '#0e0f13', b1: '#4a5468', b2: '#6a5560', b3: '#4d5c55', b4: '#7a6a52', bop: .5,
+    txt: '#eeeef0', realce: '#a9c2d3', acento: '#c97a6e', dourado: '#dcc08e', rosa: '#d4a8a8', ok: '#a6d1b6', filtro: .25 }],
+  [9, { base1: '#151b26', base2: '#1d2230', base3: '#0d1016', b1: '#3c5068', b2: '#4f4c5e', b3: '#3f5a55', b4: '#6a624f', bop: .55,
+    txt: '#eef1f4', realce: '#9ec3d8', acento: '#c96a6a', dourado: '#d9bf8c', rosa: '#d6a3a8', ok: '#9fd3b4', filtro: 0 }],
+  [15, null], // repete a anterior (dia)
+  [17.5, { base1: '#1a1714', base2: '#262019', base3: '#0f0d0b', b1: '#5a4c3e', b2: '#634a44', b3: '#4c4c3d', b4: '#7d6040', bop: .5,
+    txt: '#f0e9df', realce: '#d3b48a', acento: '#c3765c', dourado: '#dcb67c', rosa: '#d0a090', ok: '#b5cc9a', filtro: .35 }],
+  [20, { base1: '#140f0c', base2: '#1e1611', base3: '#0a0807', b1: '#46321f', b2: '#3d2c22', b3: '#3a3226', b4: '#573b20', bop: .45,
+    txt: '#ece2d3', realce: '#d6ac7a', acento: '#b9704c', dourado: '#d8ae70', rosa: '#cc9c88', ok: '#bcc590', filtro: .75 }],
+  [22.5, NOITE],
+  [24, NOITE],
+];
+PALETAS.forEach((p, i) => { if (!p[1]) p[1] = PALETAS[i - 1][1]; });
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgbHex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+function aplicarPaleta() {
+  const q = new URLSearchParams(location.search).get('hora');          // ?hora=21 para pré-visualizar
+  const d = new Date(), h = q !== null ? parseFloat(q) : d.getHours() + d.getMinutes() / 60;
+  let i = PALETAS.findIndex(p => p[0] > h); if (i <= 0) i = 1;
+  const [h0, a] = PALETAS[i - 1], [h1, b] = PALETAS[i];
+  const t = Math.min(1, Math.max(0, (h - h0) / (h1 - h0)));
+  const raiz = document.documentElement.style;
+  for (const k of Object.keys(a)) {
+    const v = typeof a[k] === 'number' ? (a[k] + (b[k] - a[k]) * t).toFixed(3)
+      : rgbHex(hexRgb(a[k]).map((x, j) => x + (hexRgb(b[k])[j] - x) * t));
+    raiz.setProperty('--' + k, v);
+    if (k === 'txt') {
+      const [r, g, bl] = hexRgb(v);
+      raiz.setProperty('--txt2', `rgba(${r},${g},${bl},.70)`); raiz.setProperty('--txt3', `rgba(${r},${g},${bl},.48)`);
+    }
+    if (k === 'base1') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', v);
+  }
+}
+aplicarPaleta(); setInterval(aplicarPaleta, 2 * 60e3);
+
+/* =========================================================
    Alternância dos cards (abas com barra de tempo)
    ========================================================= */
 class Giro {
@@ -269,7 +313,7 @@ async function identificarRede() {
 function arco(frac) {
   const L = 282.7; // comprimento do arco (r=60, 270°)
   return `<svg viewBox="0 0 160 140" aria-hidden="true">
-    <defs><linearGradient id="gv" x1="0" x2="1"><stop offset="0" stop-color="#18e0c0"/><stop offset=".55" stop-color="#7fd4ff"/><stop offset="1" stop-color="#ff7ad9"/></linearGradient></defs>
+    <defs><linearGradient id="gv" x1="0" x2="1"><stop offset="0" style="stop-color:var(--ok)"/><stop offset=".55" style="stop-color:var(--realce)"/><stop offset="1" style="stop-color:var(--rosa)"/></linearGradient></defs>
     <path d="M37.6 122.4 A60 60 0 1 1 122.4 122.4" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="11" stroke-linecap="round"/>
     <path d="M37.6 122.4 A60 60 0 1 1 122.4 122.4" fill="none" stroke="url(#gv)" stroke-width="11" stroke-linecap="round"
       stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - Math.max(0.001, Math.min(1, frac)))}" style="transition:stroke-dashoffset .4s"/>
@@ -435,7 +479,7 @@ function htmlEventos(lista, ehHoje) {
       selo = `<span class="selo prox">${min < 60 ? `em ${min} min` : `em ${Math.floor(min / 60)}h${min % 60 ? pad(min % 60) : ''}`}</span>`;
     }
     const di = new Date(i), df = new Date(f);
-    return `<div class="${cls}" style="--cor:${esc(e.cor || '#7fd4ff')}">
+    return `<div class="${cls}" style="--cor:${esc(e.cor || 'var(--realce)')}">
       <div class="h">${hhmm(di)}<small>${hhmm(df)}</small></div><div class="barra"></div>
       <div><div class="t">${esc(e.titulo)}${selo}</div>${e.local ? `<div class="l">📍 ${esc(e.local)}</div>` : ''}${e.agenda ? `<div class="l fraco">${esc(e.agenda)}</div>` : ''}</div></div>`;
   }).join('');
@@ -464,7 +508,7 @@ function renderAgenda() {
   $('#agenda').innerHTML = `
     <div class="ag-dia"><b>${hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</b>
       <span class="muted">${comHora.length ? `${comHora.length} compromisso${comHora.length > 1 ? 's' : ''}${restantes.length && restantes.length < comHora.length ? ` · ${restantes.length} pela frente` : ''}` : ''}</span></div>
-    ${inteiros.length ? `<div class="ag-diainteiro">${inteiros.map(e => `<span style="box-shadow:inset 3px 0 0 ${esc(e.cor || '#7fd4ff')}">${esc(e.titulo)}</span>`).join('')}</div>` : ''}
+    ${inteiros.length ? `<div class="ag-diainteiro">${inteiros.map(e => `<span style="box-shadow:inset 3px 0 0 ${esc(e.cor || 'var(--realce)')}">${esc(e.titulo)}</span>`).join('')}</div>` : ''}
     <div class="ag-lista">${corpo}</div>
     <div class="ag-rodape"><span>${gerado ? `Sincronizado às ${hhmm(gerado)}${chaveDia(gerado) !== chaveDia(hoje) ? ` de ${gerado.toLocaleDateString('pt-BR')}` : ''}` : ''}</span>
       <button id="ag-sair" title="Esquecer a senha neste aparelho">bloquear</button></div>`;
