@@ -463,3 +463,18 @@ body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;ba
 @container qd (min-width:561px){
   .nt.img .foto{align-self:stretch}
 }
+
+/* Q2 · Inspiração */
+.insp{height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 6px;min-height:0;overflow:hidden}
+.insp>*{flex:none}
+.insp .tipo{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dourado)}
+.insp blockquote{margin:0;position:relative;padding-left:16px;border-left:3px solid color-mix(in srgb,var(--realce) 60%,transparent);font:500 clamp(19px,2vw,28px)/1.35 "Inter",system-ui;letter-spacing:-.01em}
+.insp blockquote.ideia{font-size:clamp(16px,1.6vw,22px)}
+.insp .autor{font-size:13px;color:var(--txt2)}
+.insp .autor::before{content:"— "}
+.insp h3{margin:0;font:700 clamp(18px,1.8vw,24px)/1.25 "Inter",system-ui;letter-spacing:-.01em}
+.insp p{margin:0;font-size:15px;line-height:1.5;color:var(--txt2)}
+.insp .fonte{font-size:12px;color:var(--txt3)}
+.kbd{display:flex;gap:6px;flex-wrap:wrap}
+.kbd span{min-width:38px;padding:7px 11px;text-align:center;border-radius:10px;font:600 15px/1 "Inter",system-ui;background:rgba(255,255,255,.12);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.25)}
+.insp .rodape{font-size:11.5px;color:var(--txt3)}

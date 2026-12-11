@@ -1,0 +1,477 @@
+{
+ "citacoes": [
+  {
+   "t": "Não é porque as coisas são difíceis que não ousamos; é porque não ousamos que elas são difíceis.",
+   "a": "Sêneca, Cartas a Lucílio"
+  },
+  {
+   "t": "Enquanto adiamos, a vida passa.",
+   "a": "Sêneca, Cartas a Lucílio"
+  },
+  {
+   "t": "A sorte ajuda os audazes.",
+   "a": "Virgílio, Eneida"
+  },
+  {
+   "t": "Se vi mais longe, foi por estar sobre ombros de gigantes.",
+   "a": "Isaac Newton, carta a Robert Hooke (1675)"
+  },
+  {
+   "t": "A vida não examinada não vale a pena ser vivida.",
+   "a": "Sócrates, na Apologia de Platão"
+  },
+  {
+   "t": "Conhece-te a ti mesmo.",
+   "a": "Inscrição do templo de Apolo em Delfos"
+  },
+  {
+   "t": "Não se pode entrar duas vezes no mesmo rio.",
+   "a": "Heráclito"
+  },
+  {
+   "t": "O coração tem razões que a própria razão desconhece.",
+   "a": "Blaise Pascal, Pensamentos"
+  },
+  {
+   "t": "Penso, logo existo.",
+   "a": "René Descartes, Discurso do Método"
+  },
+  {
+   "t": "Nenhum homem é uma ilha, completo em si mesmo.",
+   "a": "John Donne, Meditação XVII (1624)"
+  },
+  {
+   "t": "A vida só pode ser compreendida olhando para trás, mas só pode ser vivida olhando para a frente.",
+   "a": "Søren Kierkegaard, Diários"
+  },
+  {
+   "t": "Os limites da minha linguagem significam os limites do meu mundo.",
+   "a": "Ludwig Wittgenstein, Tractatus (5.6)"
+  },
+  {
+   "t": "Quem tem um porquê para viver suporta quase qualquer como.",
+   "a": "Friedrich Nietzsche, Crepúsculo dos Ídolos"
+  },
+  {
+   "t": "Eu sou eu e minha circunstância.",
+   "a": "José Ortega y Gasset, Meditações do Quixote (1914)"
+  },
+  {
+   "t": "Se conheces o inimigo e conheces a ti mesmo, não precisas temer o resultado de cem batalhas.",
+   "a": "Sun Tzu, A Arte da Guerra"
+  },
+  {
+   "t": "Planos não valem nada; planejar é tudo.",
+   "a": "Dwight D. Eisenhower (1957)"
+  },
+  {
+   "t": "A justiça atrasada não é justiça, senão injustiça qualificada e manifesta.",
+   "a": "Rui Barbosa, Oração aos Moços (1920)"
+  },
+  {
+   "t": "Dura lex, sed lex — a lei é dura, mas é a lei.",
+   "a": "Brocardo latino"
+  },
+  {
+   "t": "Pacta sunt servanda — os pactos devem ser cumpridos.",
+   "a": "Princípio do Direito dos contratos"
+  },
+  {
+   "t": "A lei é a razão livre da paixão.",
+   "a": "Aristóteles, Política"
+  },
+  {
+   "t": "A paz é obra da justiça.",
+   "a": "Isaías 32,17 — lema retomado pela Doutrina Social da Igreja"
+  },
+  {
+   "t": "Dai a César o que é de César, e a Deus o que é de Deus.",
+   "a": "Evangelho de Mateus 22,21"
+  },
+  {
+   "t": "O trabalho existe para o homem, e não o homem para o trabalho.",
+   "a": "Ideia central da encíclica Laborem Exercens (João Paulo II, 1981)"
+  },
+  {
+   "t": "Educação não transforma o mundo. Educação muda as pessoas. Pessoas transformam o mundo.",
+   "a": "Paulo Freire"
+  },
+  {
+   "t": "Toda unanimidade é burra.",
+   "a": "Nelson Rodrigues"
+  },
+  {
+   "t": "Quem quer fazer algo encontra um meio; quem não quer, encontra uma desculpa.",
+   "a": "Provérbio árabe"
+  },
+  {
+   "t": "Água mole em pedra dura, tanto bate até que fura.",
+   "a": "Provérbio popular (de origem latina, Ovídio)"
+  },
+  {
+   "t": "Quem não sabe o que procura não entende o que encontra.",
+   "a": "Claude Bernard"
+  },
+  {
+   "t": "Pense como um cientista: trate suas opiniões como hipóteses a testar, não como bandeiras a defender.",
+   "a": "Ideia de Pense de Novo, de Adam Grant",
+   "ideia": true
+  },
+  {
+   "t": "O orgulho de estar certo vale menos do que a alegria de descobrir que estava errado.",
+   "a": "Ideia de Pense de Novo, de Adam Grant",
+   "ideia": true
+  },
+  {
+   "t": "Antes de escolher o gráfico, saiba qual é a mensagem — a ‘grande ideia’ cabe em uma frase.",
+   "a": "Ideia de Storytelling com Dados, de Cole Nussbaumer Knaflic",
+   "ideia": true
+  },
+  {
+   "t": "Todo elemento de um gráfico ocupa a atenção do leitor; o que não ajuda a contar a história, atrapalha.",
+   "a": "Ideia de Storytelling com Dados, de Cole Nussbaumer Knaflic",
+   "ideia": true
+  },
+  {
+   "t": "Mais informação não é sinônimo de mais verdade: redes de informação também espalham erros e ficções.",
+   "a": "Ideia de Nexus, de Yuval Noah Harari",
+   "ideia": true
+  },
+  {
+   "t": "Instituições fortes precisam de mecanismos para corrigir os próprios erros.",
+   "a": "Ideia de Nexus, de Yuval Noah Harari",
+   "ideia": true
+  },
+  {
+   "t": "Ser ou não ser, eis a questão.",
+   "a": "William Shakespeare, Hamlet"
+  },
+  {
+   "t": "Devagar se vai ao longe.",
+   "a": "Provérbio popular"
+  }
+ ],
+ "dicas": {
+  "produtividade": [
+   {
+    "t": "Regra dos 2 minutos",
+    "d": "Se uma tarefa leva menos de 2 minutos, faça agora em vez de anotar. O resto vai para a lista.",
+    "f": "David Allen, A Arte de Fazer Acontecer"
+   },
+   {
+    "t": "Foco profundo logo cedo",
+    "d": "Proteja o primeiro bloco do expediente (60 a 90 min) para o documento mais difícil do dia, sem e-mail e sem notificações."
+   },
+   {
+    "t": "Coma o sapo primeiro",
+    "d": "Comece pela tarefa que você mais quer adiar. O resto do dia fica mais leve."
+   },
+   {
+    "t": "Três prioridades para amanhã",
+    "d": "Ao fim do expediente, escreva as 3 entregas mais importantes do dia seguinte. Você começa já sabendo por onde ir."
+   },
+   {
+    "t": "Anote onde parou",
+    "d": "Antes de sair, deixe uma linha dizendo qual é o próximo passo de cada pendência. Retomar fica muito mais rápido."
+   },
+   {
+    "t": "Conclusão primeiro",
+    "d": "Em notas técnicas e despachos, abra com a conclusão e depois os fundamentos (pirâmide de Minto). Quem decide lê o essencial em segundos."
+   },
+   {
+    "t": "Pré-mortem",
+    "d": "Antes de uma decisão importante, imagine que deu tudo errado e liste por quê. Os riscos aparecem antes de acontecer.",
+    "f": "Gary Klein"
+   },
+   {
+    "t": "A ‘grande ideia’ do documento",
+    "d": "Antes de escrever um ofício ou relatório, resuma em uma frase o que você quer que o leitor saiba e faça."
+   },
+   {
+    "t": "Lista ‘Aguardando’",
+    "d": "Mantenha uma lista do que depende de terceiros (respostas da PGM, de empresas, de outras secretarias), com data de cobrança."
+   },
+   {
+    "t": "Modelos para o que se repete",
+    "d": "Ofícios, notificações e despachos recorrentes merecem modelo pronto, com campos marcados. Você só preenche e revisa."
+   },
+   {
+    "t": "Janelas de e-mail",
+    "d": "Abra a caixa de entrada em 2 ou 3 horários fixos. Fora deles, ela fica fechada."
+   },
+   {
+    "t": "Matriz de Eisenhower",
+    "d": "Separe urgente de importante. O importante e não urgente (planejamento, prevenção) é o que mais rende e o que mais se adia."
+   },
+   {
+    "t": "Revisão semanal",
+    "d": "Na sexta, 20 minutos: feche pendências, atualize a lista ‘Aguardando’ e escolha as prioridades da semana seguinte."
+   },
+   {
+    "t": "Pomodoro",
+    "d": "25 minutos de foco total, 5 de pausa. A cada 4 ciclos, uma pausa maior. Bom para começar tarefa travada."
+   },
+   {
+    "t": "Nomes de arquivo padronizados",
+    "d": "Use AAAA-MM-DD_tipo_assunto (ex.: 2026-12-11_oficio_UNIKA). O arquivo se ordena sozinho e é achado na busca."
+   },
+   {
+    "t": "Reunião com pauta e decisão",
+    "d": "Toda reunião começa com a pauta e termina com o que foi decidido, quem faz e até quando, por escrito."
+   },
+   {
+    "t": "Checklist do ETP",
+    "d": "Antes de fechar um Estudo Técnico Preliminar, confira item por item os elementos do art. 18, § 1º, da Lei 14.133/2021."
+   },
+   {
+    "t": "O deslocamento rende",
+    "d": "A hora de ida pode ser de áudio: o podcast do dia, a Homilia ou um audiolivro. A de volta, para descomprimir."
+   },
+   {
+    "t": "Desligue as notificações",
+    "d": "Notificação é a agenda dos outros. Deixe ligadas só as de pessoas e sistemas que realmente exigem resposta imediata."
+   },
+   {
+    "t": "Feito antes de perfeito",
+    "d": "Uma primeira versão imperfeita entregue a tempo vale mais do que a perfeita atrasada. Revise depois, com o texto já na mesa."
+   }
+  ],
+  "tecnologia": [
+   {
+    "t": "Print de uma área",
+    "d": "No Mac, captura só o trecho da tela que você selecionar.",
+    "k": [
+     "⌘",
+     "⇧",
+     "4"
+    ]
+   },
+   {
+    "t": "Gravar a tela",
+    "d": "No Mac, abre o painel de captura com gravação de vídeo e opções de pasta e temporizador.",
+    "k": [
+     "⌘",
+     "⇧",
+     "5"
+    ]
+   },
+   {
+    "t": "Spotlight faz contas",
+    "d": "Digite contas, conversões de moeda ou de unidades direto no Spotlight, sem abrir a Calculadora.",
+    "k": [
+     "⌘",
+     "Espaço"
+    ]
+   },
+   {
+    "t": "Bloquear a tela",
+    "d": "Ao sair da mesa, bloqueie o Mac na hora.",
+    "k": [
+     "⌃",
+     "⌘",
+     "Q"
+    ]
+   },
+   {
+    "t": "Forçar encerrar",
+    "d": "Abre a janela para fechar um app travado no Mac.",
+    "k": [
+     "⌘",
+     "⌥",
+     "Esc"
+    ]
+   },
+   {
+    "t": "Janelas do mesmo app",
+    "d": "Alterna entre janelas do mesmo programa (por exemplo, dois documentos do Word) no Mac.",
+    "k": [
+     "⌘",
+     "`"
+    ]
+   },
+   {
+    "t": "Reabrir aba fechada",
+    "d": "No Chrome e no Safari, traz de volta a última aba fechada.",
+    "k": [
+     "⌘",
+     "⇧",
+     "T"
+    ]
+   },
+   {
+    "t": "Buscar entre abas",
+    "d": "No Chrome, procura uma aba pelo nome entre todas as abertas.",
+    "k": [
+     "⌘",
+     "⇧",
+     "A"
+    ]
+   },
+   {
+    "t": "Ir para a barra de endereço",
+    "d": "Seleciona a barra de endereço do navegador para digitar ou buscar.",
+    "k": [
+     "⌘",
+     "L"
+    ]
+   },
+   {
+    "t": "Recarregar sem cache",
+    "d": "Recarrega a página buscando tudo de novo (útil quando o dashboard parece desatualizado).",
+    "k": [
+     "⌘",
+     "⇧",
+     "R"
+    ]
+   },
+   {
+    "t": "Arquivos ocultos no Finder",
+    "d": "Mostra ou esconde os arquivos ocultos no Finder do Mac.",
+    "k": [
+     "⌘",
+     "⇧",
+     "."
+    ]
+   },
+   {
+    "t": "Mover em vez de copiar",
+    "d": "No Finder, copie com ⌘C e cole com ⌘⌥V: o arquivo é movido, não duplicado.",
+    "k": [
+     "⌘",
+     "⌥",
+     "V"
+    ]
+   },
+   {
+    "t": "Detalhes do Wi-Fi",
+    "d": "No Mac, segure ⌥ (Option) e clique no ícone do Wi-Fi: aparecem IP, canal, sinal e velocidade do link."
+   },
+   {
+    "t": "K380s em três aparelhos",
+    "d": "As teclas Easy-Switch (F1, F2 e F3) do K380s trocam o teclado entre até três dispositivos pareados."
+   },
+   {
+    "t": "Fn Lock no K380s",
+    "d": "Fn + Esc alterna entre as teclas de mídia e as F1–F12 tradicionais no K380s."
+   },
+   {
+    "t": "Atalhos do Google Agenda",
+    "d": "C cria um evento, T volta para hoje, D, W e M trocam a visão (dia, semana, mês)."
+   },
+   {
+    "t": "Atalhos do Gmail",
+    "d": "Com os atalhos ativados nas configurações: E arquiva, / busca, R responde e A responde a todos."
+   },
+   {
+    "t": "Data de hoje na planilha",
+    "d": "No Google Planilhas, insere a data de hoje na célula (no Windows, Ctrl + ;).",
+    "k": [
+     "⌘",
+     ";"
+    ]
+   },
+   {
+    "t": "Rastreio de automações",
+    "d": "No Home Assistant, abra a automação e use ‘Traces’ para ver passo a passo por que ela rodou (ou não)."
+   },
+   {
+    "t": "Backup antes de atualizar",
+    "d": "Antes de atualizar o Home Assistant ou um app no ZimaOS, faça um backup completo. Voltar atrás leva minutos."
+   },
+   {
+    "t": "Dispositivos Tuya e Smart Life",
+    "d": "A maioria só pareia em Wi-Fi de 2,4 GHz. Se o pareamento falhar, confira se o celular não está na rede de 5 GHz."
+   },
+   {
+    "t": "Uma página no Ulanzi para reuniões",
+    "d": "Monte no Ulanzi Studio uma página só com microfone, câmera, compartilhar tela e um timer. Um toque troca o ‘modo reunião’."
+   },
+   {
+    "t": "Duas etapas no cofre de senhas",
+    "d": "Ative a verificação em duas etapas na conta do Vaultwarden/Bitwarden e guarde os códigos de recuperação fora do servidor."
+   }
+  ],
+  "saude": [
+   {
+    "t": "Luz do sol pela manhã",
+    "d": "5 a 10 minutos de luz natural logo cedo ajudam a acertar o relógio biológico e melhoram o sono à noite."
+   },
+   {
+    "t": "Café um pouco depois",
+    "d": "Esperar um tempo depois de acordar para o primeiro café ajuda a evitar a queda de energia no começo da tarde."
+   },
+   {
+    "t": "Regra 20-20-20",
+    "d": "A cada 20 minutos de tela, olhe para algo a uns 6 metros de distância por 20 segundos. Os olhos agradecem."
+   },
+   {
+    "t": "Água ao acordar",
+    "d": "Um copo de água antes do café. No calor do Recife, mantenha uma garrafa à vista na mesa."
+   },
+   {
+    "t": "Levante a cada hora",
+    "d": "Uma pausa curta de pé, a cada 50–60 minutos sentado, faz diferença para costas e circulação."
+   },
+   {
+    "t": "Monitor na altura dos olhos",
+    "d": "O topo da tela na linha dos olhos, a um braço de distância, e os ombros relaxados ao digitar."
+   },
+   {
+    "t": "Punhos e mãos",
+    "d": "Quem digita muito: alongue punhos e dedos algumas vezes ao dia e mantenha os punhos retos no teclado."
+   },
+   {
+    "t": "Suspiro fisiológico",
+    "d": "Duas inspirações pelo nariz (a segunda curta, completando) e uma expiração longa pela boca. Acalma em poucos ciclos."
+   },
+   {
+    "t": "Descanso profundo sem dormir",
+    "d": "10 a 20 minutos de relaxamento guiado (NSDR ou yoga nidra) recuperam a atenção no meio do dia."
+   },
+   {
+    "t": "Luz baixa à noite",
+    "d": "Depois do anoitecer, prefira luzes baixas e quentes. Luz forte de cima atrapalha o sono."
+   },
+   {
+    "t": "Horário regular de sono",
+    "d": "Dormir e acordar no mesmo horário, inclusive no fim de semana, é o que mais estabiliza o sono."
+   },
+   {
+    "t": "Celular fora do quarto",
+    "d": "Carregue o celular longe da cama. Menos tela antes de dormir, menos tentação de madrugada."
+   },
+   {
+    "t": "Caminhada depois de comer",
+    "d": "10 minutos de caminhada leve após as refeições ajudam a digestão e a disposição."
+   },
+   {
+    "t": "Progressão nos halteres",
+    "d": "Aumente a carga só quando completar todas as séries com boa técnica. Constância rende mais que peso."
+   },
+   {
+    "t": "Aqueça antes do treino",
+    "d": "5 minutos de bicicleta leve e movimentos articulares antes dos halteres reduzem o risco de lesão."
+   },
+   {
+    "t": "Bike em ritmo de conversa",
+    "d": "Na ergométrica, alterne dias leves, em que dá para conversar pedalando, com dias mais intensos e curtos."
+   },
+   {
+    "t": "Escadas e pequenos movimentos",
+    "d": "Escada em vez de elevador e uma volta a pé entre reuniões somam movimento sem tempo extra."
+   },
+   {
+    "t": "Pausas para os olhos à noite",
+    "d": "Brilho de tela mais baixo e tons quentes no fim do dia (como faz este painel) cansam menos a vista."
+   },
+   {
+    "t": "Respire antes de responder",
+    "d": "Diante de um e-mail irritante, três respirações lentas antes de escrever. A resposta sai melhor."
+   },
+   {
+    "t": "Refeições sem tela",
+    "d": "Comer longe do computador ajuda a perceber a saciedade e dá uma pausa real ao cérebro."
+   }
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 // Rede primeiro; cópia em cache para abrir sem internet.
 const CACHE = 'dashboard-__V__';
-const BASE = ['./', 'index.html', 'styles.css?v=__V__', 'app.js?v=__V__', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const BASE = ['./', 'index.html', 'styles.css?v=__V__', 'app.js?v=__V__', 'manifest.webmanifest', 'inspiracao.json', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 const GUARDAR = [/^https:\/\/adrianobarrosc\.github\.io\//, /^https:\/\/api\.open-meteo\.com\//, /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, /^https:\/\/image\.tmdb\.org\//];
 
 self.addEventListener('install', e => {

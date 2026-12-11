@@ -591,7 +591,41 @@ function compactarResumo(el) {
   while (sobra() && its.length > 1) { const x = its.pop(); x.style.display = 'none'; escondidos.unshift(x); texto(); }
   if (!aviso.textContent) aviso.remove();
 }
-const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗']];
+const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗'], ['', '']];
+
+/* =========================================================
+   Q2 · Inspiração: alterna citação e dica (produtividade → tecnologia → saúde);
+   o conteúdo de cada tipo muda a cada hora
+   ========================================================= */
+let inspiracao = null;
+const CAT = { produtividade: '⚡ Produtividade', tecnologia: '💻 Tecnologia', saude: '🌿 Saúde' };
+const CATS = Object.keys(CAT);
+async function carregarInspiracao() {
+  try { inspiracao = await pegarJSON('inspiracao.json', false); } catch { inspiracao = null; }
+  mostrarInspiracao(false);
+}
+// mistura determinística: cada lista anda numa ordem própria, mudando a cada hora
+const daHora = (lista, sal) => { const h = Math.floor(Date.now() / 3600e3); return lista[((h * 7919 + sal * 104729) % lista.length + lista.length) % lista.length]; };
+function mostrarInspiracao(avancar = true) {
+  const el = $('#insp'); if (!inspiracao) { el.innerHTML = '<div class="carregando">Inspiração indisponível.</div>'; return; }
+  // cada exibição mostra o item da vez e deixa o próximo agendado (citação, dica, citação, dica…)
+  const n = +(ls.get('dash-insp-n') ?? 0);
+  if (avancar) ls.set('dash-insp-n', n + 1);
+  if (n % 2 === 0) {
+    const c = daHora(inspiracao.citacoes, 1);
+    el.innerHTML = `<span class="tipo">${c.ideia ? '💡 Ideia para levar' : 'Citação da hora'}</span>
+      <blockquote class="${c.ideia ? 'ideia' : ''}">${esc(c.t)}</blockquote>
+      <span class="autor">${esc(c.a)}</span>`;
+  } else {
+    const cat = CATS[Math.floor(n / 2) % CATS.length];
+    const d = daHora(inspiracao.dicas[cat], 2 + CATS.indexOf(cat));
+    el.innerHTML = `<span class="tipo">${CAT[cat]} · dica da hora</span>
+      <h3>${esc(d.t)}</h3>
+      ${d.k ? `<div class="kbd">${d.k.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+      <p>${esc(d.d)}</p>
+      ${d.f ? `<span class="fonte">${esc(d.f)}</span>` : ''}`;
+  }
+}
 
 /* =========================================================
    Quadrante grande · Entretenimento (recém-adicionados da Sessão)
@@ -907,6 +941,8 @@ const q1 = new Giro($('#q1'), i => {
 const q2 = new Giro($('#q2'), i => {
   $('#q2-link').href = Q2_LINKS[i][0]; $('#q2-link').textContent = Q2_LINKS[i][1];
   if (i === 1 && ultimoResumo) renderResumo(ultimoResumo);
+  if (i === 2) mostrarInspiracao();
+  $('#q2-link').hidden = !Q2_LINKS[i][0];
   requestAnimationFrame(() => encaixar($('#q2')));
 });
 const LINKS = [['https://www.inoreader.com/', 'Abrir Inoreader ↗'], [HOMILIA, 'Abrir a Homilia ↗'], [SESSAO, 'Abrir a Sessão ↗']];
@@ -922,7 +958,7 @@ relogio(); setInterval(relogio, 1000);
 ajustarPodcasts();
 renderCal(); renderRede();
 carregarTempo(); identificarRede();
-carregarAgenda(); carregarResumo(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
+carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
 
 let diaAtual = chaveDia(new Date());
 setInterval(() => {
