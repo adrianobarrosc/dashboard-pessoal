@@ -1,0 +1,163 @@
+{
+ "pastas": [
+  {
+   "nome": "Nerds",
+   "sites": [
+    {
+     "nome": "Omelete",
+     "dominio": "omelete.com.br",
+     "urls": [
+      "https://www.omelete.com.br/rss.xml",
+      "https://www.omelete.com.br/feed",
+      "https://omelete.com.br/rss"
+     ]
+    },
+    {
+     "nome": "O Vício",
+     "dominio": "ovicio.com.br",
+     "urls": [
+      "https://ovicio.com.br/feed/"
+     ]
+    },
+    {
+     "nome": "IGN Brasil",
+     "dominio": "br.ign.com",
+     "urls": [
+      "https://br.ign.com/feed.xml"
+     ]
+    },
+    {
+     "nome": "Showmetech",
+     "dominio": "showmetech.com.br",
+     "urls": [
+      "https://www.showmetech.com.br/feed/"
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "Notícias",
+   "sites": [
+    {
+     "nome": "piauí",
+     "dominio": "piaui.folha.uol.com.br",
+     "urls": [
+      "https://piaui.folha.uol.com.br/feed/"
+     ]
+    },
+    {
+     "nome": "UOL",
+     "dominio": "noticias.uol.com.br",
+     "urls": [
+      "https://rss.uol.com.br/feed/noticias.xml"
+     ]
+    },
+    {
+     "nome": "g1",
+     "dominio": "g1.globo.com",
+     "urls": [
+      "https://g1.globo.com/rss/g1/"
+     ]
+    },
+    {
+     "nome": "ICL Notícias",
+     "dominio": "iclnoticias.com.br",
+     "urls": [
+      "https://iclnoticias.com.br/feed/"
+     ]
+    },
+    {
+     "nome": "The Intercept Brasil",
+     "dominio": "intercept.com.br",
+     "urls": [
+      "https://www.intercept.com.br/feed/",
+      "https://theintercept.com/feed/?lang=pt"
+     ]
+    },
+    {
+     "nome": "DW Brasil",
+     "dominio": "dw.com/pt-br",
+     "urls": [
+      "https://rss.dw.com/xml/rss-br-all",
+      "https://rss.dw.com/rdf/rss-br-all"
+     ]
+    },
+    {
+     "nome": "BBC News Brasil",
+     "dominio": "bbc.com/portuguese",
+     "urls": [
+      "https://feeds.bbci.co.uk/portuguese/rss.xml",
+      "https://www.bbc.com/portuguese/index.xml"
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "Esportes",
+   "sites": [
+    {
+     "nome": "NE45",
+     "dominio": "ne45.com.br",
+     "urls": [
+      "https://ne45.com.br/feed/"
+     ]
+    },
+    {
+     "nome": "ge",
+     "dominio": "ge.globo.com",
+     "urls": [
+      "https://ge.globo.com/rss/ge/",
+      "https://ge.globo.com/dynamo/rss2.xml"
+     ]
+    },
+    {
+     "nome": "Trivela",
+     "dominio": "trivela.com.br",
+     "urls": [
+      "https://trivela.com.br/feed/"
+     ]
+    },
+    {
+     "nome": "The Playoffs",
+     "dominio": "theplayoffs.news",
+     "urls": [
+      "https://theplayoffs.news/feed/"
+     ]
+    }
+   ]
+  },
+  {
+   "nome": "Lifestyle",
+   "sites": [
+    {
+     "nome": "Autoesporte",
+     "dominio": "autoesporte.globo.com",
+     "urls": [
+      "https://autoesporte.globo.com/rss/autoesporte/"
+     ]
+    },
+    {
+     "nome": "Quatro Rodas",
+     "dominio": "quatrorodas.abril.com.br",
+     "urls": [
+      "https://quatrorodas.abril.com.br/feed/"
+     ]
+    },
+    {
+     "nome": "GQ",
+     "dominio": "gq.globo.com",
+     "urls": [
+      "https://gq.globo.com/rss/gq/"
+     ]
+    },
+    {
+     "nome": "TMDQA!",
+     "dominio": "tenhomaisdiscosqueamigos.com",
+     "urls": [
+      "https://www.tenhomaisdiscosqueamigos.com/feed/"
+     ]
+    }
+   ]
+  }
+ ]
+}

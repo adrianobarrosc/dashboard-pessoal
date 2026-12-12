@@ -35,7 +35,7 @@ jobs:
         run: |
           cd scripts && npm install --no-audit --no-fund --silent && cd ..
           node scripts/agenda.mjs data/agenda.json
-      - name: Ler feeds RSS (feeds.opml)
+      - name: Ler feeds RSS (fontes.json)
         env:
           INOREADER_FEEDS: ${{ secrets.INOREADER_FEEDS }}
         run: node scripts/feeds.mjs data/feeds.json || echo "Falha ao ler os feeds; o site usa as newsletters."

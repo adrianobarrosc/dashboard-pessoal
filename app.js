@@ -857,6 +857,8 @@ async function carregarFeeds() {
   nt.pastas = pastas.filter(p => p.itens?.length);
   nt.itens = nt.pastas.flatMap((p, pi) => p.itens.slice(0, 3).map(x => ({ ...x, pasta: p.nome, pi })));
   $('#not-atual').textContent = origem;
+  // o sub-quadrante de Notícias dura o tempo de passar todas as notícias (10 s cada)
+  $('#s-not').dataset.dur = Math.max(30000, nt.itens.length * NT_DUR);
   $('#pastas').innerHTML = nt.pastas.map((p, k) => `<span data-p="${k}">${esc(p.nome)}</span>`).join('');
   $('#not-pontos').innerHTML = nt.itens.map((x, k) => `<i class="${k && x.pi !== nt.itens[k - 1].pi ? 'sep' : ''}"></i>`).join('');
   $('#not-giro').innerHTML = nt.itens.map((x, k) => `<a class="nt ${x.imagem ? 'img' : ''}" href="${esc(x.link || '#')}" target="_blank" rel="noopener">

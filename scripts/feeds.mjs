@@ -26,51 +26,65 @@ function linkDe(it) {
   for (const l of lista(it.link)) { if (typeof l === 'string') return l; if (!l['@rel'] || l['@rel'] === 'alternate') return l['@href']; }
   return texto(it.guid);
 }
-// Fonte das pastas: o arquivo feeds.opml (exportado do leitor de RSS) ou, se existir, o secret INOREADER_FEEDS
-// ("Nome|endereço RSS da pasta", uma por linha).
+// Fonte das pastas, nesta ordem: fontes.json (pastas → sites, cada site com endereços RSS em ordem de preferência),
+// o secret INOREADER_FEEDS ("Nome|endereço RSS da pasta", uma por linha) ou feeds.opml.
 const LINHAS = (process.env.INOREADER_FEEDS || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
 let config = [];
-if (LINHAS.length) {
-  config = LINHAS.map((l, n) => { const p = l.split('|').map(s => s.trim()); const url = p.pop(); return { nome: p[0] || '', feeds: [{ url, titulo: '' }] }; });
+if (existsSync('fontes.json')) {
+  config = JSON.parse(readFileSync('fontes.json', 'utf8')).pastas.map(p => ({ nome: p.nome, feeds: p.sites.map(x => ({ titulo: x.nome, urls: x.urls || [], dominio: x.dominio })) }));
+} else if (LINHAS.length) {
+  config = LINHAS.map(l => { const p = l.split('|').map(s => s.trim()); const url = p.pop(); return { nome: p[0] || '', feeds: [{ urls: [url], titulo: '' }] }; });
 } else if (existsSync(process.argv[3] || 'feeds.opml')) {
   const op = xml.parse(readFileSync(process.argv[3] || 'feeds.opml', 'utf8'));
   for (const pasta of lista(op.opml?.body?.outline)) {
     const filhos = lista(pasta.outline).filter(o => o['@xmlUrl']);
-    if (!filhos.length) continue;
-    const vistos = new Set();
-    config.push({ nome: pasta['@title'] || pasta['@text'], feeds: filhos.filter(o => !vistos.has(o['@xmlUrl'].replace(/^https?:\/\/|\/$/g, '')) && vistos.add(o['@xmlUrl'].replace(/^https?:\/\/|\/$/g, '')))
-      .map(o => ({ url: o['@xmlUrl'], titulo: o['@title'] || o['@text'] || '' })) });
+    if (filhos.length) config.push({ nome: pasta['@title'] || pasta['@text'], feeds: filhos.map(o => ({ urls: [o['@xmlUrl']], titulo: o['@title'] || o['@text'] || '' })) });
   }
 }
-if (!config.length) { console.log('Sem feeds.opml nem INOREADER_FEEDS: notícias não geradas.'); process.exit(0); }
+if (!config.length) { console.log('Sem fontes configuradas: notícias não geradas.'); process.exit(0); }
 
-async function lerFeed(url, tituloFeed) {
+const xmlBruto = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#t', processEntities: false });
+function analisar(txt) { try { return xml.parse(txt); } catch { return xmlBruto.parse(txt); } }
+const googleNews = dom => `https://news.google.com/rss/search?q=${encodeURIComponent('site:' + dom + ' when:3d')}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
+
+async function lerFeed(url, tituloFeed, eGoogle = false) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
   try {
     const r = await fetch(url, { signal: ctl.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (compatible; dashboard-pessoal RSS)', accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, */*' } });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    const doc = xml.parse(await r.text());
+    const doc = analisar(await r.text());
     const canal = doc.rss?.channel || doc['rdf:RDF']?.channel || doc.feed || {};
     const brutos = lista(doc.rss?.channel?.item || doc['rdf:RDF']?.item || doc.feed?.entry);
     const nomeFeed = tituloFeed || limpar(canal.title);
-    return { nomeCanal: limpar(canal.title), itens: brutos.map(it => {
+    const itens = brutos.map(it => {
       const data = texto(it.pubDate || it.published || it.updated || it['dc:date']);
       const fonte = tituloFeed ? tituloFeed : (limpar(it.source) || limpar(it['dc:creator']) || nomeFeed);
+      let titulo = limpar(it.title);
+      if (eGoogle) titulo = titulo.replace(/\s+-\s+[^-]+$/, '');          // tira o " - Nome do site" do Google Notícias
       return {
-        titulo: limpar(it.title), link: linkDe(it), fonte: corta(fonte, 50),
+        titulo, link: linkDe(it), fonte: corta(fonte, 50),
         data: data && !isNaN(Date.parse(data)) ? new Date(data).toISOString() : '',
-        resumo: corta(limpar(it['content:encoded'] || it.description || it.summary || it.content), 700),
-        imagem: imagemDe(it),
+        resumo: eGoogle ? '' : corta(limpar(it['content:encoded'] || it.description || it.summary || it.content), 700),
+        imagem: eGoogle ? '' : imagemDe(it),
       };
-    }).filter(x => x.titulo && x.data && Date.parse(x.data) <= Date.now() + 36e5) };
+    }).filter(x => x.titulo && x.data && Date.parse(x.data) <= Date.now() + 36e5);
+    if (!itens.length) throw new Error('feed sem notícias');
+    return { nomeCanal: limpar(canal.title), itens };
   } finally { clearTimeout(t); }
+}
+// tenta os endereços do site em ordem; se nenhum funcionar, usa o Google Notícias restrito ao domínio
+async function lerSite(f) {
+  const erros = [];
+  for (const u of f.urls) { try { const r = await lerFeed(u, f.titulo); r.via = u; return r; } catch (e) { erros.push(`${u} → ${e.message}`); } }
+  if (f.dominio) { try { const r = await lerFeed(googleNews(f.dominio), f.titulo, true); r.via = 'Google Notícias'; return r; } catch (e) { erros.push(`Google Notícias → ${e.message}`); } }
+  throw new Error(erros.join(' | '));
 }
 
 const pastas = [];
 let falhas = 0, total = 0;
 for (const p of config) {
-  const res = await Promise.allSettled(p.feeds.map(f => lerFeed(f.url, LINHAS.length ? '' : f.titulo)));
-  res.forEach((r, k) => { total++; if (r.status === 'rejected') { falhas++; console.error(`  ${p.nome} · ${p.feeds[k].titulo || p.feeds[k].url}: ${r.reason?.message || r.reason}`); } });
+  const res = await Promise.allSettled(p.feeds.map(f => lerSite(f)));
+  res.forEach((r, k) => { total++; const nome = p.feeds[k].titulo || p.feeds[k].urls[0]; if (r.status === 'rejected') { falhas++; console.error(`  ✗ ${p.nome} · ${nome}: ${r.reason?.message || r.reason}`); } else console.log(`  ✓ ${p.nome} · ${nome} (${r.value.itens.length}) via ${r.value.via}`); });
   const todos = res.filter(r => r.status === 'fulfilled').flatMap(r => r.value.itens).sort((a, b) => b.data.localeCompare(a.data));
   // as 3 mais recentes, no máximo uma por site (quando a pasta tem vários sites)
   const itens = [], usados = new Set();
