@@ -30,6 +30,27 @@
      "urls": [
       "https://www.showmetech.com.br/feed/"
      ]
+    },
+    {
+     "nome": "Plano Crítico",
+     "dominio": "planocritico.com",
+     "urls": [
+      "https://www.planocritico.com/feed/"
+     ]
+    },
+    {
+     "nome": "Canaltech",
+     "dominio": "canaltech.com.br",
+     "urls": [
+      "https://canaltech.com.br/rss/"
+     ]
+    },
+    {
+     "nome": "Legião dos Heróis",
+     "dominio": "legiaodosherois.com.br",
+     "urls": [
+      "https://www.legiaodosherois.com.br/feed/"
+     ]
     }
    ]
   },
@@ -41,13 +62,6 @@
      "dominio": "piaui.folha.uol.com.br",
      "urls": [
       "https://piaui.folha.uol.com.br/feed/"
-     ]
-    },
-    {
-     "nome": "CNN Brasil",
-     "dominio": "cnnbrasil.com.br",
-     "urls": [
-      "https://www.cnnbrasil.com.br/feed/"
      ]
     },
     {
@@ -86,6 +100,27 @@
      "urls": [
       "https://feeds.bbci.co.uk/portuguese/rss.xml",
       "https://www.bbc.com/portuguese/index.xml"
+     ]
+    },
+    {
+     "nome": "Nexo",
+     "dominio": "nexojornal.com.br",
+     "urls": [
+      "https://www.nexojornal.com.br/rss.xml"
+     ]
+    },
+    {
+     "nome": "Agência Pública",
+     "dominio": "apublica.org",
+     "urls": [
+      "https://apublica.org/feed/"
+     ]
+    },
+    {
+     "nome": "Marco Zero",
+     "dominio": "marcozero.org",
+     "urls": [
+      "https://marcozero.org/feed/"
      ]
     }
    ]
