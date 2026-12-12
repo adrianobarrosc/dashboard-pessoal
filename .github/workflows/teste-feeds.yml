@@ -1,0 +1,12 @@
+name: Teste de feeds
+on:
+  push:
+    branches: [teste-feeds]
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: cd scripts && npm install --silent && cd .. && node scripts/feeds.mjs /tmp/saida.json && node -e "const d=require('/tmp/saida.json');for(const p of d.pastas)for(const i of p.itens)console.log('ITEM',p.nome,'|',i.fonte,'|',!!i.resumo,'|',!!i.imagem)"
