@@ -4,19 +4,17 @@
    "nome": "Nerds",
    "sites": [
     {
-     "nome": "Omelete",
-     "dominio": "omelete.com.br",
+     "nome": "Pipoca Moderna",
+     "dominio": "pipocamoderna.com.br",
      "urls": [
-      "https://www.omelete.com.br/rss.xml",
-      "https://www.omelete.com.br/feed",
-      "https://omelete.com.br/rss"
+      "https://pipocamoderna.com.br/feed/"
      ]
     },
     {
-     "nome": "O Vício",
-     "dominio": "ovicio.com.br",
+     "nome": "Critical Hits",
+     "dominio": "criticalhits.com.br",
      "urls": [
-      "https://ovicio.com.br/feed/"
+      "https://criticalhits.com.br/feed/"
      ]
     },
     {
@@ -46,10 +44,10 @@
      ]
     },
     {
-     "nome": "UOL",
-     "dominio": "noticias.uol.com.br",
+     "nome": "CNN Brasil",
+     "dominio": "cnnbrasil.com.br",
      "urls": [
-      "https://rss.uol.com.br/feed/noticias.xml"
+      "https://www.cnnbrasil.com.br/feed/"
      ]
     },
     {
