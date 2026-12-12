@@ -978,6 +978,39 @@ setInterval(carregarSessao, 60 * 60e3);
 setInterval(carregarFeeds, 5 * 60e3);
 setInterval(() => { if (!Som.ativa) { carregarPodcastDia(); carregarHomilia(); } }, 30 * 60e3);
 
+/* ---------- tela sempre ligada (Screen Wake Lock) ---------- */
+// Enquanto o dashboard estiver visível, a tela não apaga e o aparelho não suspende.
+// Ligado por padrão; a escolha fica guardada neste aparelho.
+const Acordado = {
+  trava: null,
+  get querido() { return ls.get('dash-tela-ligada') !== false; },
+  async pedir() {
+    if (!('wakeLock' in navigator) || !this.querido || document.visibilityState !== 'visible' || this.trava) return this.mostrar();
+    try {
+      this.trava = await navigator.wakeLock.request('screen');
+      this.trava.addEventListener('release', () => { this.trava = null; this.mostrar(); });
+    } catch { this.trava = null; }
+    this.mostrar();
+  },
+  async soltar() { try { await this.trava?.release(); } catch {} this.trava = null; this.mostrar(); },
+  mostrar() {
+    const b = $('#acordado'); if (!b) return;
+    b.hidden = !('wakeLock' in navigator);
+    const ativo = !!this.trava;
+    b.classList.toggle('on', ativo); b.classList.toggle('off', !ativo);
+    b.textContent = ativo ? '☀ Tela ligada' : (this.querido ? '☀ Tela ligada (toque para ativar)' : '☾ Tela pode apagar');
+  },
+};
+$('#acordado').onclick = async () => {
+  if (Acordado.trava) { ls.set('dash-tela-ligada', false); await Acordado.soltar(); }
+  else { ls.set('dash-tela-ligada', true); await Acordado.pedir(); }
+};
+// o navegador solta a trava quando a aba some; ao voltar, pede de novo
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Acordado.pedir(); });
+// alguns navegadores só liberam depois de um toque na página
+addEventListener('pointerdown', e => { if (!Acordado.trava && !e.target.closest('#acordado')) Acordado.pedir(); }, { passive: true });
+Acordado.pedir();
+
 /* ---------- instalação (PWA) ---------- */
 let pedidoInstalar = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; $('#instalar').hidden = false; });
