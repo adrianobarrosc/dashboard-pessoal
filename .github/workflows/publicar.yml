@@ -1,0 +1,62 @@
+name: Publicar dashboard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '2,12,22,32,42,52 * * * *'   # a cada 10 minutos: atualiza notícias e agenda
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Gerar agenda (cifrada)
+        env:
+          AGENDA_ICS: ${{ secrets.AGENDA_ICS }}
+          AGENDA_SENHA: ${{ secrets.AGENDA_SENHA }}
+          TZ: America/Recife
+        run: |
+          cd scripts && npm install --no-audit --no-fund --silent && cd ..
+          node scripts/agenda.mjs data/agenda.json
+      - name: Ler feeds RSS (fontes.json)
+        env:
+          INOREADER_FEEDS: ${{ secrets.INOREADER_FEEDS }}
+        run: node scripts/feeds.mjs data/feeds.json || echo "Falha ao ler os feeds; o site usa as newsletters."
+      - name: Publicar resumo do dia (cifrado)
+        env:
+          RESUMO_CHAVE: ${{ secrets.RESUMO_CHAVE }}
+          AGENDA_SENHA: ${{ secrets.AGENDA_SENHA }}
+        run: node scripts/resumo-publicar.mjs data/resumo.enc.json data/resumo.json || echo "Falha ao abrir o resumo do dia."
+      - name: Montar site
+        run: |
+          mkdir -p _site
+          cp -r index.html styles.css app.js sw.js manifest.webmanifest inspiracao.json icon.svg icon-192.png icon-512.png _site/
+          # carimba a versão nos arquivos para o navegador nunca misturar versões
+          V="${GITHUB_SHA::8}"
+          sed -i "s/__V__/$V/g" _site/index.html
+          sed -i "s/__V__/$V/g" _site/sw.js
+          mkdir -p _site/data
+          for f in agenda feeds resumo; do if [ -f data/$f.json ]; then cp data/$f.json _site/data/; fi; done
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
