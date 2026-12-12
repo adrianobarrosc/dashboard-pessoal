@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '2,12,22,32,42,52 * * * *'   # a cada 10 minutos: atualiza notícias e agenda
+    - cron: '2,12,22,32,42,52 * * * *'   # a cada 10 minutos
   workflow_dispatch:
 
 permissions:
