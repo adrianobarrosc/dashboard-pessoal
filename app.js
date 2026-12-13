@@ -650,10 +650,13 @@ async function carregarSessao() {
     const todos = Object.entries(d.sources || {}).flatMap(([k, s]) => (s.items || []).map(it => ({ ...it, media: it.media || k })));
     // por tipo: metade recém-adicionados e metade indicações aleatórias; cota ímpar = toda aleatória
     // (se faltar título com data de entrada, completa com aleatórios)
+    // se nada novo entrou na Sessão nos últimos 2 dias, todas as sugestões são aleatórias
+    const ultimaEntrada = Math.max(0, ...todos.filter(it => it.addedAt).map(it => Date.parse(it.addedAt)));
+    const semNovidade = Date.now() - ultimaEntrada > 2 * 864e5;
     const grupos = [];
     for (const [media, n] of Object.entries(COTA)) {
       const doTipo = todos.filter(it => it.media === media);
-      const nNovos = n % 2 ? 0 : n / 2;
+      const nNovos = semNovidade || n % 2 ? 0 : n / 2;
       const novos = doTipo.filter(it => it.addedAt).sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, nNovos);
       const sorteio = doTipo.filter(it => !novos.includes(it) && capa(it)).sort(() => Math.random() - .5)
         .slice(0, n - novos.length).map(it => ({ ...it, sorteado: true }));
