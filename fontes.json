@@ -129,10 +129,12 @@
    "nome": "Esportes",
    "sites": [
     {
-     "nome": "NE45",
-     "dominio": "ne45.com.br",
+     "nome": "ge Pernambuco",
+     "dominio": "ge.globo.com/pe",
      "urls": [
-      "https://ne45.com.br/feed/"
+      "https://ge.globo.com/rss/ge/pe/",
+      "https://ge.globo.com/pe/rss/",
+      "https://ge.globo.com/rss/pe/"
      ]
     },
     {
