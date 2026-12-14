@@ -981,6 +981,10 @@ setInterval(carregarSessao, 60 * 60e3);
 setInterval(carregarFeeds, 5 * 60e3);
 setInterval(() => { if (!Som.ativa) { carregarPodcastDia(); carregarHomilia(); } }, 30 * 60e3);
 
+/* ---------- leveza: pausa a animação do fundo quando a página não está visível ---------- */
+const marcarVisibilidade = () => document.documentElement.classList.toggle('oculto', document.visibilityState !== 'visible');
+document.addEventListener('visibilitychange', marcarVisibilidade); marcarVisibilidade();
+
 /* ---------- tela sempre ligada (Screen Wake Lock) ---------- */
 // Enquanto o dashboard estiver visível, a tela não apaga e o aparelho não suspende.
 // Ligado por padrão; a escolha fica guardada neste aparelho.

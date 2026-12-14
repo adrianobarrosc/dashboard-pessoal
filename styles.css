@@ -33,7 +33,7 @@ a{color:inherit}
 .fundo{position:fixed;inset:0;z-index:-1;overflow:hidden;transition:background 2s;background:
   radial-gradient(120% 90% at 10% 0%,var(--base2) 0%,transparent 60%),
   linear-gradient(160deg,var(--base1),var(--base3) 70%)}
-.fundo i{position:absolute;border-radius:50%;filter:blur(80px);opacity:var(--bop);will-change:transform;transition:background 2s,opacity 2s}
+.fundo i{position:absolute;border-radius:50%;filter:blur(48px);opacity:var(--bop);will-change:transform;transition:background 2s,opacity 2s}
 .fundo i:nth-child(1){width:46vmax;height:46vmax;left:-8vmax;top:-10vmax;background:var(--b1);animation:flutua1 26s ease-in-out infinite alternate}
 .fundo i:nth-child(2){width:38vmax;height:38vmax;right:-6vmax;top:8vmax;background:var(--b2);animation:flutua2 31s ease-in-out infinite alternate}
 .fundo i:nth-child(3){width:34vmax;height:34vmax;left:22vmax;bottom:-14vmax;background:var(--b3);animation:flutua3 35s ease-in-out infinite alternate}
@@ -483,3 +483,7 @@ body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;ba
 #acordado.off{opacity:.55}
 #acordado.on{background:color-mix(in srgb,var(--dourado) 24%,transparent)}
 @media (max-width:520px){ #acordado{padding:7px 11px;font-size:12.5px} }
+
+/* leveza: fundo parado quando a página não está visível; desfoque do vidro um pouco menor */
+html.oculto .fundo i{animation-play-state:paused}
+.vidro{-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%)}
