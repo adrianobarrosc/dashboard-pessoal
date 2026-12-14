@@ -189,6 +189,7 @@ function renderCal() {
       <span class="dnum">${hoje.getDate()}</span>
       <span class="dmes">${mesAno(hoje)}</span>
       ${ferHoje ? `<span class="festa">🎉 ${esc(ferHoje)}</span>` : proximoFeriado(hoje, fer)}
+      ${anoEmSemanas(hoje, fer)}
     </div>
     <div class="cal-mes">
       <div class="titulo"><button data-m="-1" aria-label="Mês anterior">‹</button>
@@ -197,6 +198,22 @@ function renderCal() {
       <div class="cal-g">${cel}</div>
     </div></div>`;
   $('#s-cal').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { calDesloc += +b.dataset.m; renderCal(); });
+}
+// O ano em semanas (Quatro Mil Semanas): dia e semana do ano, dias úteis restantes e mosaico das semanas
+function anoEmSemanas(hoje, fer) {
+  const ano = hoje.getFullYear(), ini = new Date(ano, 0, 1), fim = new Date(ano, 11, 31);
+  const diaAno = Math.round((new Date(ano, hoje.getMonth(), hoje.getDate()) - ini) / 864e5) + 1;
+  const totalDias = Math.round((fim - ini) / 864e5) + 1;
+  const semanas = Math.ceil(totalDias / 7), semana = Math.ceil(diaAno / 7);
+  let uteis = 0;
+  for (const d = new Date(ano, hoje.getMonth(), hoje.getDate() + 1); d <= fim; d.setDate(d.getDate() + 1))
+    if (d.getDay() !== 0 && d.getDay() !== 6 && !fer.has(chaveDia(d))) uteis++;
+  const cel = Array.from({ length: semanas }, (_, k) => `<i class="${k + 1 < semana ? 'vivida' : k + 1 === semana ? 'agora' : ''}"></i>`).join('');
+  return `<div class="semanas" title="Cada quadrado é uma semana do ano">
+    <div class="sem-txt">Semana <b>${semana}</b> de ${semanas} · dia ${diaAno}</div>
+    <div class="sem-mosaico">${cel}</div>
+    <div class="sem-txt">${uteis === 0 ? 'Último dia útil do ano' : `<b>${uteis}</b> ${uteis > 1 ? 'dias úteis' : 'dia útil'} até o fim do ano`}</div>
+  </div>`;
 }
 function proximoFeriado(hoje, fer) {
   const k0 = chaveDia(hoje);
@@ -248,10 +265,11 @@ async function carregarTempo() {
     ls.set('dash-local', l);
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}` +
       '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day,precipitation' +
-      '&hourly=temperature_2m,precipitation_probability,weather_code,is_day' +
-      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+      '&hourly=temperature_2m,precipitation_probability,weather_code,is_day,uv_index' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max' +
       '&timezone=auto&forecast_days=5';
     const t = await pegarJSON(u, false);
+    tempoDia = t; renderLuz();
     const c = t.current, w = wmo(c.weather_code, c.is_day);
     const agoraH = c.time.slice(0, 13);
     let i0 = t.hourly.time.findIndex(x => x.slice(0, 13) === agoraH); if (i0 < 0) i0 = 0;
@@ -287,116 +305,105 @@ async function carregarTempo() {
 }
 
 /* =========================================================
-   Q1 · Rede e velocidade
+   Q1 · Luz e protocolos: sol do dia + o protocolo da hora,
+   com sugestões de como encaixá-lo na rotina (sem checklist)
    ========================================================= */
-const CF = 'https://speed.cloudflare.com';
-let redeInfo = null, medindo = false;
-function tipoConexao() {
-  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (!navigator.onLine) return { nome: 'Sem conexão', ico: '⛔', off: true, c };
-  const t = c?.type;
-  const nome = t === 'wifi' ? 'Wi-Fi' : t === 'cellular' ? 'Dados móveis' : t === 'ethernet' ? 'Cabo (Ethernet)' : 'Conectado';
-  const ico = t === 'cellular' ? '📶' : t === 'ethernet' ? '🔌' : '🛜';
-  return { nome, ico, c, celular: t === 'cellular' };
+let tempoDia = null;                       // previsão já buscada pelo card do tempo
+const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+const fmtHM = min => `${pad(Math.floor(min / 60) % 24)}h${pad(Math.round(min % 60))}`;
+const dur = min => min < 60 ? `${Math.round(min)} min` : `${Math.floor(min / 60)}h${min % 60 ? pad(Math.round(min % 60)) : ''}`;
+const UV = v => v < 3 ? ['baixo', 'var(--ok)'] : v < 6 ? ['moderado', 'var(--dourado)'] : v < 8 ? ['alto', '#e0a060'] : v < 11 ? ['muito alto', 'var(--acento)'] : ['extremo', 'var(--acento)'];
+// treino da semana (sugestão para cumprir 3 musculações + 3 cardios do protocolo)
+const TREINO = ['descanso ativo: caminhada leve e alongamento', 'musculação com os halteres (compostos, 2–3 séries efetivas)', 'cardio moderado: 30 min de bicicleta', 'musculação com os halteres — dia de pernas', 'cardio intervalado: tiros curtos na bicicleta', 'musculação com os halteres (compostos)', 'cardio longo e leve: ~1 h de bicicleta em ritmo de conversa'];
+
+// janelas do dia, na ordem; cada uma com o protocolo e dicas práticas para a sua rotina
+function janelas(d, sol) {
+  const util = d.getDay() !== 0 && d.getDay() !== 6;
+  const nasc = sol?.nasc ?? hm('05:00'), por = sol?.por ?? hm('17:30');
+  const treino = TREINO[d.getDay()];
+  return [
+    { de: 0, ate: hm('04:30'), ico: '🌙', t: 'Hora de dormir', p: 'Quarto escuro e cama',
+      dicas: ['Se acordar de madrugada, fique no escuro e respire com expirações longas.', 'Nada de tela: a luz do celular avisa ao cérebro que já é dia.'] },
+    { de: hm('04:30'), ate: hm('05:40'), ico: '💧', t: 'Ao acordar', p: 'Acordar no horário · Beber água',
+      dicas: ['Deixe a garrafa de água ao lado da cama na noite anterior: beba antes de pegar o celular.', 'Mesmo horário de acordar no fim de semana mantém o relógio biológico estável.', `O sol nasce às ${fmtHM(nasc)}: emende a água com a luz lá fora.`] },
+    { de: hm('05:40'), ate: hm('06:15'), ico: '🌅', t: 'Luz do sol nos olhos', p: '10 a 15 minutos ao ar livre',
+      dicas: ['Vidro de janela filtra boa parte do efeito: vá à varanda ou à rua.', 'Junte com outro hábito: tome a água ou faça o alongamento do treino lá fora.', 'Dia nublado também vale; só fique um pouco mais.'] },
+    { de: hm('06:15'), ate: hm('08:00'), ico: '🏋️', t: 'Exercício do dia', p: `Sugestão para hoje: ${treino}`,
+      dicas: ['Deixe os halteres e a roupa à vista na noite anterior: menos decisão de manhã.', 'Comece pelo aquecimento de 5 min na bicicleta; o resto flui.', 'Depois do dia de pernas, o dia seguinte é mais leve.'] },
+    { de: hm('08:00'), ate: hm('09:00'), ico: '🚌', t: 'A caminho do trabalho', p: 'Preparar o bloco de foco',
+      dicas: ['No trajeto, escolha a primeira tarefa difícil do dia: chegar sabendo por onde começar poupa a manhã.', 'Ouça a Homilia ou o podcast do dia aqui no dashboard durante o deslocamento.'] },
+    util
+      ? { de: hm('09:00'), ate: hm('10:30'), ico: '🎯', t: 'Bloco de foco profundo', p: '90 minutos, celular longe',
+          dicas: ['Celular na gaveta ou em outra sala, no silencioso — não basta virar a tela.', 'Feche o e-mail e deixe só o documento da tarefa aberto.', 'Um timer de 90 min no Ulanzi ajuda a não olhar o relógio.'] }
+      : { de: hm('09:00'), ate: hm('10:30'), ico: '☕', t: 'Manhã livre', p: 'Fim de semana sem bloco de foco',
+          dicas: ['Aproveite a luz da manhã ao ar livre e algum movimento leve.', 'Bom horário para o treino longo e leve, se ainda não fez.'] },
+    { de: hm('10:30'), ate: hm('12:00'), ico: '🫁', t: 'Suspiro fisiológico', p: '1 a 3 vezes, e sempre que bater o estresse',
+      dicas: ['Duas inspirações pelo nariz, a segunda completando a primeira, e uma expiração longa pela boca.', 'Use antes de responder um e-mail difícil ou de uma reunião tensa.', 'Prenda a garrafa de água à vista: a meta do dia é ~2,3 litros.'] },
+    { de: hm('12:00'), ate: hm('12:45'), ico: '🥗', t: 'Almoço caprichado', p: 'Proteína, verduras e fermentados',
+      dicas: ['Monte o prato começando por vegetais e proteína; o amido fica para mais tarde.', 'Evite muito amido junto com muita gordura: o sono da tarde agradece.'] },
+    { de: hm('12:45'), ate: hm('13:30'), ico: '🚶', t: 'Caminhada depois de comer', p: '5 a 10 minutos',
+      dicas: ['Uma volta no quarteirão ou subir e descer escadas resolve.', 'Tem ligação para fazer? Faça andando.'] },
+    { de: hm('13:30'), ate: hm('17:00'), ico: '💧', t: 'Tarde', p: 'Água, pausas e suspiros',
+      dicas: ['Confira a garrafa: a meta é ~2,3 litros até o fim do dia.', 'A cada hora sentado, levante por 2 minutos.', 'Bateu o cansaço? Suspiro fisiológico antes do café.'] },
+    { de: hm('17:00'), ate: Math.max(hm('18:00'), por + 30), ico: '🌇', t: 'Luz do fim da tarde', p: `Pôr do sol às ${fmtHM(por)}`,
+      dicas: ['Faça parte da volta a pé: desça um ponto antes ou caminhe até o ponto seguinte.', 'Olhar a luz do entardecer ao ar livre protege contra o efeito da luz artificial à noite.'] },
+    { de: Math.max(hm('18:00'), por + 30), ate: hm('20:00'), ico: '🕯️', t: 'Anoitecer', p: 'Luzes baixas e quentes',
+      dicas: ['Em casa, prefira abajures a luz forte de teto.', 'Jantar com o amido do dia, longe da hora de dormir.', 'Brilho do celular no mínimo a partir de agora.'] },
+    { de: hm('20:00'), ate: hm('21:15'), ico: '🎧', t: 'Momento só seu', p: 'Silêncio, desenho ou música por 20 min',
+      dicas: ['Não é tela nem tarefa: é só estar.', 'Uma música inteira, de olhos fechados, já conta.', 'Combine com a família um horário em que você some por 20 min.'] },
+    { de: hm('21:15'), ate: hm('21:30'), ico: '✍️', t: 'Gratidão', p: 'Anote uma coisa boa do dia',
+      dicas: ['Uma linha basta, no app Protocolos.', 'Vale coisa pequena: um café bom, uma conversa, um problema resolvido.'] },
+    { de: hm('21:30'), ate: 24 * 60, ico: '🌙', t: 'Quarto escuro e cama', p: 'Dormir de lado, cabeça levemente elevada',
+      dicas: ['Carregue o celular fora do quarto.', 'Use máscara se entrar alguma luz.', 'Amanhã o despertador toca às 5h30.'] },
+  ];
 }
-async function identificarRede() {
-  try {
-    const r = await pegarJSON('https://ipwho.is/?lang=pt-BR', true);
-    if (r.success === false) throw new Error(r.message);
-    redeInfo = { isp: r.connection?.isp || r.connection?.org, org: r.connection?.org, asn: r.connection?.asn, ip: r.ip, local: [r.city, r.region_code].filter(Boolean).join(' · ') };
-  } catch {
-    try {
-      const r = await pegarJSON('https://ipapi.co/json/', true);
-      redeInfo = { isp: r.org, asn: r.asn, ip: r.ip, local: [r.city, r.region_code].filter(Boolean).join(' · ') };
-    } catch { redeInfo = { isp: null }; }
+function solDoDia() {
+  if (!tempoDia?.daily?.sunrise) return null;
+  const k = chaveDia(new Date()); const i = Math.max(0, tempoDia.daily.time.indexOf(k));
+  const nasc = hm(tempoDia.daily.sunrise[i].slice(11, 16)), por = hm(tempoDia.daily.sunset[i].slice(11, 16));
+  const iu = (tempoDia.hourly?.time || []).findIndex(x => x.startsWith(`${k}T${pad(new Date().getHours())}`));
+  return { nasc, por, uvMax: tempoDia.daily.uv_index_max?.[i], uv: iu >= 0 ? tempoDia.hourly.uv_index?.[iu] : null };
+}
+function renderLuz() {
+  const el = $('#s-luz'); if (!el) return;
+  const d = new Date(), agora = d.getHours() * 60 + d.getMinutes();
+  const sol = solDoDia();
+  const js = janelas(d, sol);
+  const k = js.findIndex(j => agora >= j.de && agora < j.ate);
+  const atual = js[k] || js[0], prox = js[(k + 1) % js.length];
+  const dica = atual.dicas[Math.floor(Date.now() / 600e3) % atual.dicas.length];   // troca a cada 10 min
+  const outra = atual.dicas.length > 1 ? atual.dicas[(Math.floor(Date.now() / 600e3) + 1) % atual.dicas.length] : '';
+  // arco do sol: posição entre nascer e pôr
+  let arco = '';
+  if (sol) {
+    const f = Math.min(1, Math.max(0, (agora - sol.nasc) / (sol.por - sol.nasc)));
+    const dia = agora >= sol.nasc && agora <= sol.por;
+    const x = 12 + f * 176, y = 86 - Math.sin(f * Math.PI) * 66;
+    const [uvTxt, uvCor] = UV(sol.uv ?? 0);
+    const falta = dia ? `pôr do sol em ${dur(sol.por - agora)}` : agora < sol.nasc ? `o sol nasce em ${dur(sol.nasc - agora)}` : 'sol já se pôs';
+    arco = `<div class="luz-sol">
+      <svg viewBox="0 0 200 100" aria-hidden="true">
+        <path d="M12 86 Q100 -46 188 86" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2" stroke-dasharray="4 5"/>
+        <line x1="4" y1="86" x2="196" y2="86" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/>
+        ${dia ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="var(--dourado)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="var(--dourado)" opacity=".18"/>` : `<circle cx="${agora < sol.nasc ? 12 : 188}" cy="86" r="6" fill="var(--txt3)"/>`}
+      </svg>
+      <div class="luz-horas"><span>🌅 ${fmtHM(sol.nasc)}</span><span>🌇 ${fmtHM(sol.por)}</span></div>
+      <div class="luz-info">${esc(falta)}</div>
+      ${dia && sol.uv != null ? `<div class="luz-uv"><b style="color:${uvCor}">UV ${Math.round(sol.uv)}</b> ${uvTxt}${sol.uvMax ? ` · pico ${Math.round(sol.uvMax)}` : ''}</div>` : ''}
+    </div>`;
   }
-  renderRede();
-}
-function arco(frac) {
-  const L = 282.7; // comprimento do arco (r=60, 270°)
-  return `<svg viewBox="0 0 160 140" aria-hidden="true">
-    <defs><linearGradient id="gv" x1="0" x2="1"><stop offset="0" style="stop-color:var(--ok)"/><stop offset=".55" style="stop-color:var(--realce)"/><stop offset="1" style="stop-color:var(--rosa)"/></linearGradient></defs>
-    <path d="M37.6 122.4 A60 60 0 1 1 122.4 122.4" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="11" stroke-linecap="round"/>
-    <path d="M37.6 122.4 A60 60 0 1 1 122.4 122.4" fill="none" stroke="url(#gv)" stroke-width="11" stroke-linecap="round"
-      stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - Math.max(0.001, Math.min(1, frac)))}" style="transition:stroke-dashoffset .4s"/>
-  </svg>`;
-}
-const escala = v => Math.log10(1 + v) / Math.log10(1001); // 0–1000 Mbps em escala log
-function renderRede(vivo) {
-  const t = tipoConexao(), v = vivo || ls.get('dash-vel');
-  const c = t.c;
-  const det = [];
-  if (redeInfo?.ip) det.push(`IP público <b>${esc(redeInfo.ip)}</b>`);
-  if (redeInfo?.asn) det.push(`ASN <b>${esc(redeInfo.asn)}</b>`);
-  if (redeInfo?.local) det.push(`Saída em <b>${esc(redeInfo.local)}</b>`);
-  if (c?.effectiveType) det.push(`Qualidade estimada <b>${c.effectiveType.toUpperCase()}</b>${c.rtt ? ` · ${c.rtt} ms` : ''}`);
-  const down = v?.down, quando = v?.quando ? `Medido às ${hhmm(new Date(v.quando))}` : 'Ainda não medido';
-  $('#s-rede').innerHTML = `<div class="rede">
-    <div class="rede-id">
-      <span class="tipo ${t.off ? 'off' : ''}">${t.ico} ${esc(t.nome)}</span>
-      <div class="isp">${esc(redeInfo?.isp || (redeInfo ? 'Provedor não identificado' : 'Identificando a rede…'))}</div>
-      <div class="det">${det.join('<br>')}</div>
-    </div>
-    <div class="medidor">
-      ${arco(down ? escala(down) : 0)}
-      <div class="val">${down ? (down >= 100 ? Math.round(down) : down.toFixed(1)) : '—'}</div>
-      <div class="un">Mbps · download</div>
-      <div class="linha"><span>Upload <b>${v?.up ? (v.up >= 100 ? Math.round(v.up) : v.up.toFixed(1)) + ' Mbps' : '—'}</b></span><span>Latência <b>${v?.ping ? Math.round(v.ping) + ' ms' : '—'}</b></span></div>
-      <button class="botao" id="testar" ${medindo || t.off ? 'disabled' : ''}>${medindo ? (vivo?.fase || 'Medindo…') : '⚡ Testar velocidade'}</button>
-      <span class="quando">${medindo ? 'Teste em andamento' : quando}</span>
+  el.innerHTML = `<div class="luz">
+    ${arco}
+    <div class="luz-txt">
+      <span class="luz-agora">Agora · ${fmtHM(atual.de)}–${fmtHM(atual.ate % 1440)}</span>
+      <h3>${atual.ico} ${esc(atual.t)}</h3>
+      <div class="luz-p">${esc(atual.p)}</div>
+      <p class="luz-dica" data-fit>💡 ${esc(dica)}${outra && outra !== dica ? ` ${esc(outra)}` : ''}</p>
+      <div class="luz-prox">Depois, às ${fmtHM(prox.de)}: <b>${prox.ico} ${esc(prox.t)}</b></div>
     </div></div>`;
-  const b = $('#testar'); if (b) b.onclick = () => medirVelocidade();
+  encaixar(el);
 }
-async function medirVelocidade() {
-  if (medindo || !navigator.onLine) return;
-  medindo = true;
-  const t = tipoConexao();
-  const bytes = t.celular ? 5e6 : 25e6;
-  const r = { down: 0, up: 0, ping: 0, fase: 'Latência…' };
-  renderRede(r);
-  try {
-    const pings = [];
-    for (let k = 0; k < 6; k++) {
-      const t0 = performance.now();
-      await fetch(`${CF}/__down?bytes=0&r=${Math.random()}`, { cache: 'no-store' });
-      pings.push(performance.now() - t0);
-    }
-    r.ping = pings.sort((a, b) => a - b)[1];
-    r.fase = 'Download…'; renderRede(r);
-    const resp = await fetch(`${CF}/__down?bytes=${bytes}&r=${Math.random()}`, { cache: 'no-store' });
-    const leitor = resp.body.getReader();
-    let lido = 0, t0 = performance.now(), ult = 0;
-    while (true) {
-      const { done, value } = await leitor.read();
-      if (done) break;
-      lido += value.length;
-      const dt = (performance.now() - t0) / 1000;
-      if (dt > 0.25 && performance.now() - ult > 250) { r.down = lido * 8 / dt / 1e6; ult = performance.now(); renderRede(r); }
-      if (dt > 10) { leitor.cancel(); break; }
-    }
-    r.down = lido * 8 / ((performance.now() - t0) / 1000) / 1e6;
-    r.fase = 'Upload…'; renderRede(r);
-    try {
-      const corpo = new Blob([new Uint8Array(t.celular ? 1e6 : 4e6)], { type: 'text/plain' });
-      const u0 = performance.now();
-      await fetch(`${CF}/__up?r=${Math.random()}`, { method: 'POST', body: corpo, cache: 'no-store' });
-      r.up = corpo.size * 8 / ((performance.now() - u0) / 1000) / 1e6;
-    } catch {}
-    ls.set('dash-vel', { down: r.down, up: r.up, ping: r.ping, quando: Date.now() });
-  } catch {
-    const c = tipoConexao().c;
-    if (c?.downlink) ls.set('dash-vel', { down: c.downlink, up: 0, ping: c.rtt || 0, quando: Date.now(), estimado: true });
-  }
-  medindo = false;
-  renderRede();
-}
-function aoMostrarRede() {
-  const v = ls.get('dash-vel'), t = tipoConexao();
-  const velho = !v || Date.now() - v.quando > 15 * 60e3;
-  if (velho && !t.celular && !t.c?.saveData) setTimeout(medirVelocidade, 600);
-}
-['online', 'offline'].forEach(e => addEventListener(e, () => { renderRede(); identificarRede(); }));
-(navigator.connection || {}).addEventListener?.('change', () => { renderRede(); identificarRede(); });
+setInterval(renderLuz, 60e3);
 
 /* =========================================================
    Q2 · Agenda do dia (arquivo cifrado gerado pela automação)
@@ -943,8 +950,8 @@ addEventListener('resize', () => setTimeout(ajustarPodcasts, 160));
    Início
    ========================================================= */
 const q1 = new Giro($('#q1'), i => {
-  $('#q1-rot').textContent = ['Hoje', 'Previsão do tempo', 'Conexão'][i];
-  if (i === 2) aoMostrarRede();
+  $('#q1-rot').textContent = ['Hoje', 'Previsão do tempo', 'Luz e protocolos'][i];
+  if (i === 2) renderLuz();
 });
 const q2 = new Giro($('#q2'), i => {
   $('#q2-link').href = Q2_LINKS[i][0]; $('#q2-link').textContent = Q2_LINKS[i][1];
@@ -964,8 +971,8 @@ const qd = new Giro($('#qd'), i => {
 
 relogio(); setInterval(relogio, 1000);
 ajustarPodcasts();
-renderCal(); renderRede();
-carregarTempo(); identificarRede();
+renderCal(); renderLuz();
+carregarTempo();
 carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
 
 let diaAtual = chaveDia(new Date());
