@@ -529,16 +529,6 @@ html.oculto .fundo i{animation-play-state:paused}
 .chuva[hidden]{display:none}
 @media (max-width:860px){ .chuva{font-size:11.5px;padding:6px 10px} }
 
-/* Q2 · Diário Oficial */
-.dom{height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0;overflow:hidden}
-.dom>*{flex:none}
-.dom .tipo{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dourado)}
-.dom h3{margin:0;font:700 clamp(17px,1.7vw,22px)/1.25 "Inter",system-ui}
-.dom .botao.prim{align-self:flex-start}
-.dom-rot{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);margin-top:4px}
-.dom-termos{display:flex;flex-wrap:wrap;gap:6px}
-.dom p{margin:0;font-size:12px}
-
 /* Homilia · terço do dia */
 .hom .duas{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}
 .bloco.terco{text-decoration:none;color:inherit;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06)}

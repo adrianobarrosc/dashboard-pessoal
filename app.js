@@ -648,7 +648,7 @@ function compactarResumo(el) {
   while (sobra() && its.length > 1) { const x = its.pop(); x.style.display = 'none'; escondidos.unshift(x); texto(); }
   if (!aviso.textContent) aviso.remove();
 }
-const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗'], ['', ''], ['https://diariooficial.recife.pe.gov.br/', 'Abrir o Diário ↗']];
+const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗'], ['', '']];
 
 /* =========================================================
    Q2 · Inspiração: alterna citação e dica (produtividade → tecnologia → saúde);
@@ -709,26 +709,6 @@ function avisoChuva() {
   if (c) { el.textContent = `🌧️ Chuva ${c[0]} (${c[1]})${c[2].prob ? ` · ${c[2].prob}%` : ''}`; el.title = `Previsão para ${c[1]}: chance de ${c[2].prob}%, cerca de ${c[2].mm.toFixed(1).replace('.', ',')} mm. Leve o guarda-chuva.`; }
 }
 setInterval(avisoChuva, 10 * 60e3);
-
-/* =========================================================
-   Q2 · Diário Oficial do Recife (a busca oficial tem verificação anti-robô,
-   então o card abre a busca já preenchida para você conferir)
-   ========================================================= */
-const DO_TERMOS = ['SEINFRA', 'UNIKA', 'CS Brasil'];
-const DO_SITE = 'https://diariooficial.recife.pe.gov.br';
-function renderDiario() {
-  const el = $('#dom'); if (!el) return;
-  const hoje = new Date(), ini = new Date(); ini.setDate(hoje.getDate() - 7);
-  const util = hoje.getDay() !== 0 && hoje.getDay() !== 6;
-  const busca = t => `${DO_SITE}/busca?termo=${encodeURIComponent(t)}&modo=frase&inicio=${chaveDia(ini)}&fim=${chaveDia(hoje)}`;
-  el.innerHTML = `
-    <span class="tipo">📜 Diário Oficial do Recife</span>
-    <h3>${util ? 'Edição de hoje' : 'Fim de semana'} · ${hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
-    <a class="botao prim" href="${DO_SITE}/dia/${chaveDia(hoje)}" target="_blank" rel="noopener">Abrir a edição do dia ↗</a>
-    <div class="dom-rot">Buscar nos últimos 7 dias</div>
-    <div class="dom-termos">${DO_TERMOS.map(t => `<a class="botao" href="${busca(t)}" target="_blank" rel="noopener">🔎 ${esc(t)}</a>`).join('')}</div>
-    <p class="fraco">A busca abre no site oficial, que pode pedir uma confirmação de que você não é um robô.</p>`;
-}
 
 /* =========================================================
    Quadrante grande · Entretenimento (recém-adicionados da Sessão)
@@ -1053,7 +1033,6 @@ const q2 = new Giro($('#q2'), i => {
   $('#q2-link').href = Q2_LINKS[i][0]; $('#q2-link').textContent = Q2_LINKS[i][1];
   if (i === 1 && ultimoResumo) renderResumo(ultimoResumo);
   if (i === 2) mostrarInspiracao();
-  if (i === 3) renderDiario();
   $('#q2-link').hidden = !Q2_LINKS[i][0];
   requestAnimationFrame(() => encaixar($('#q2')));
 });
@@ -1070,7 +1049,7 @@ relogio(); setInterval(relogio, 1000);
 ajustarPodcasts();
 renderCal(); renderLuz();
 carregarTempo();
-carregarAgenda(); carregarResumo(); carregarInspiracao(); renderDiario(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
+carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
 
 let diaAtual = chaveDia(new Date());
 setInterval(() => {
