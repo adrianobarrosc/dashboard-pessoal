@@ -648,7 +648,8 @@ function compactarResumo(el) {
   while (sobra() && its.length > 1) { const x = its.pop(); x.style.display = 'none'; escondidos.unshift(x); texto(); }
   if (!aviso.textContent) aviso.remove();
 }
-const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗'], ['', '']];
+const INSP_URL = 'https://adrianobarrosc.github.io/Inspiracao/';
+const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗'], [INSP_URL, 'Abrir Inspiração ↗']];
 
 /* =========================================================
    Q2 · Inspiração: alterna citação e dica (produtividade → tecnologia → saúde);
@@ -657,9 +658,21 @@ const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda �
 let inspiracao = null;
 const CAT = { produtividade: '⚡ Produtividade', tecnologia: '💻 Tecnologia', saude: '🌿 Saúde' };
 const CATS = Object.keys(CAT);
+let pausa = null;     // última edição da página Inspiração (8h e 14h)
 async function carregarInspiracao() {
   try { inspiracao = await pegarJSON('inspiracao.json', false); } catch { inspiracao = null; }
+  await carregarPausa();
   mostrarInspiracao(false);
+}
+async function carregarPausa() {
+  try { pausa = await pegarJSON(INSP_URL + 'data/hoje.json'); } catch { pausa = null; }
+}
+setInterval(carregarPausa, 15 * 60e3);
+function mencaoPausa() {
+  if (!pausa?.titulo) return '';
+  const nova = Date.now() - Date.parse(pausa.gerado_em) < 6 * 3600e3;
+  const rot = nova ? 'Nova pausa' : (pausa.turno === 'tarde' ? 'Pausa da tarde' : 'Pausa da manhã');
+  return `<a class="pausa${nova ? ' nova' : ''}" href="${INSP_URL}" target="_blank" rel="noopener">🌿 <b>${rot}:</b> ${esc(pausa.titulo)}${pausa.audio ? ' · 🎧 ' + esc(pausa.audio_duracao || '') : ''} ↗</a>`;
 }
 // mistura determinística: cada lista anda numa ordem própria, mudando a cada hora
 const daHora = (lista, sal) => { const h = Math.floor(Date.now() / 3600e3); return lista[((h * 7919 + sal * 104729) % lista.length + lista.length) % lista.length]; };
@@ -675,7 +688,7 @@ function mostrarInspiracao(avancar = true) {
     const c = (hora % 3 !== 2 || !outras.length) && pri.length ? daHora(pri, 1) : daHora(outras, 5);
     el.innerHTML = `<span class="tipo">${c.ideia ? '💡 Ideia para levar' : 'Citação da hora'}</span>
       <blockquote class="${c.ideia ? 'ideia' : ''}">${esc(c.t)}</blockquote>
-      <span class="autor">${esc(c.a)}</span>`;
+      <span class="autor">${esc(c.a)}</span>${mencaoPausa()}`;
   } else {
     const cat = CATS[Math.floor(n / 2) % CATS.length];
     const d = daHora(inspiracao.dicas[cat], 2 + CATS.indexOf(cat));
@@ -683,7 +696,7 @@ function mostrarInspiracao(avancar = true) {
       <h3>${esc(d.t)}</h3>
       ${d.k ? `<div class="kbd">${d.k.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
       <p>${esc(d.d)}</p>
-      ${d.f ? `<span class="fonte">${esc(d.f)}</span>` : ''}`;
+      ${d.f ? `<span class="fonte">${esc(d.f)}</span>` : ''}${mencaoPausa()}`;
   }
 }
 
