@@ -3,3 +3,4 @@ scripts/node_modules/
 _site/
 data/resumo.json
 data/feeds.json
+data/videos.json

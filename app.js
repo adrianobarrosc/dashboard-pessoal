@@ -806,6 +806,107 @@ $('#ss-pau').onclick = () => { ss.pausado = !ss.pausado; $('#ss-pau').textConten
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ss.itens.length && qd?.i === 2) mostrarSessao(ss.i); });
 
 /* =========================================================
+   Quadrante grande · Vídeos (canais em que você é inscrito no YouTube)
+   Novidades das últimas 24 h; o resto são sugestões aleatórias, com os
+   canais que você mais assiste aparecendo mais vezes. Um vídeo por canal.
+   ========================================================= */
+const vd = { itens: [], i: 0, t: null, player: null, tocando: false };
+const VID_N = 6, VID_DUR = 10000;
+async function carregarVideos() {
+  if (vd.tocando) return;                                   // não troca a lista no meio de um vídeo
+  try {
+    const r = await fetch('data/videos.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 404 ? 'a lista de vídeos ainda não foi gerada' : 'HTTP ' + r.status);
+    const { videos } = await r.json();
+    const limiteNovo = Date.now() - 864e5, usados = new Set(), lista = [];
+    // 1) novidades das últimas 24 h, priorizando os canais mais assistidos
+    for (const v of videos.filter(v => Date.parse(v.data) >= limiteNovo).sort((a, b) => b.prioridade - a.prioridade || b.data.localeCompare(a.data))) {
+      if (lista.length >= VID_N) break; if (usados.has(v.canalId)) continue; usados.add(v.canalId); lista.push({ ...v, novo: true });
+    }
+    // 2) sugestões aleatórias com peso (canal muito assistido = mais chance)
+    let pool = videos.filter(v => !usados.has(v.canalId) && Date.parse(v.data) < limiteNovo);
+    while (lista.length < VID_N && pool.length) {
+      const total = pool.reduce((s, v) => s + v.prioridade ** 2, 0); let x = Math.random() * total, k = 0;
+      for (; k < pool.length - 1; k++) { x -= pool[k].prioridade ** 2; if (x <= 0) break; }
+      const v = pool[k]; lista.push(v); usados.add(v.canalId); pool = pool.filter(p => p.canalId !== v.canalId);
+    }
+    vd.itens = lista; vd.i = 0;
+    $('#vid-barras').innerHTML = lista.map(() => '<i><b></b></i>').join('');
+    mostrarVideo(0, qd?.i !== 3);
+  } catch (e) {
+    $('#vid-palco').innerHTML = `<div class="carregando">Vídeos indisponíveis: ${esc(e.message)}.</div>`;
+  }
+}
+function slideVideo(v) {
+  return `<div class="vid">
+    <button class="vid-capa" style="background-image:url('https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg')" aria-label="Assistir ${esc(v.titulo)}">
+      <span class="vid-play">▶</span></button>
+    <div class="info">
+      <span class="tipo">▶ ${esc(v.canal)} · ${v.novo ? 'novo · ' : ''}${esc(quando(v.data))}</span>
+      <h2>${esc(v.titulo)}</h2>
+      ${v.views ? `<div class="meta">${v.views.toLocaleString('pt-BR')} visualizações</div>` : ''}
+      ${v.descricao ? `<p class="sin" data-fit>${esc(v.descricao)}</p>` : ''}
+      <a class="link-ext" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">Abrir no YouTube ↗</a>
+    </div></div>`;
+}
+function pararPlayer() { try { vd.player?.destroy(); } catch {} vd.player = null; vd.tocando = false; }
+function mostrarVideo(i, semTimer) {
+  const n = vd.itens.length; if (!n) return;
+  if (vd.tocando) return;                                   // vídeo tocando: fica nele
+  pararPlayer();
+  vd.i = (i + n) % n;
+  const v = vd.itens[vd.i], palco = $('#vid-palco');
+  const novo = document.createElement('div'); novo.className = 'ss-slide'; novo.innerHTML = slideVideo(v);
+  palco.querySelector('.carregando')?.remove(); palco.appendChild(novo);
+  encaixar(novo);
+  requestAnimationFrame(() => requestAnimationFrame(() => novo.classList.add('on')));
+  [...palco.children].slice(0, -1).forEach(x => { x.classList.remove('on'); setTimeout(() => x.remove(), 700); });
+  novo.querySelector('.vid-capa').onclick = e => tocarVideo(e.currentTarget, v.id);
+  // fundo desfocado com a miniatura, como no Entretenimento
+  const f = $('#ss-fundo'), camada = document.createElement('div');
+  camada.style.backgroundImage = `url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')`;
+  f.appendChild(camada); requestAnimationFrame(() => camada.classList.add('on'));
+  [...f.children].slice(0, -1).forEach(x => { x.classList.remove('on'); setTimeout(() => x.remove(), 1100); });
+  const roda = !semTimer && !document.hidden && qd?.i === 3;
+  [...$('#vid-barras').children].forEach((b, k) => {
+    b.classList.toggle('feita', k < vd.i);
+    const x = b.firstChild; x.style.transition = 'none'; x.style.width = '0';
+    if (k === vd.i && roda) { void x.offsetWidth; x.style.transition = `width ${VID_DUR}ms linear`; x.style.width = '100%'; }
+  });
+  clearTimeout(vd.t);
+  if (roda) vd.t = setTimeout(() => mostrarVideo(vd.i + 1), VID_DUR);
+}
+// player do YouTube (versão sem cookies), carregado só quando você clica para assistir
+let ytPronto = null;
+function carregarYT() {
+  if (ytPronto) return ytPronto;
+  ytPronto = new Promise(res => { window.onYouTubeIframeAPIReady = () => res(window.YT); });
+  const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true; document.head.appendChild(sc);
+  return ytPronto;
+}
+async function tocarVideo(capa, id) {
+  clearTimeout(vd.t);
+  [...$('#vid-barras').children].forEach(b => { const x = b.firstChild; x.style.transition = 'none'; });
+  const YT = await carregarYT();
+  const alvo = document.createElement('div'); capa.replaceWith(alvo); alvo.className = 'vid-capa';
+  vd.player = new YT.Player(alvo, {
+    host: 'https://www.youtube-nocookie.com', videoId: id, width: '100%', height: '100%',
+    playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
+    events: {
+      onStateChange: e => {
+        if (e.data === 1) { vd.tocando = true; Som.tocou('video'); }
+        else if (e.data === 2) { vd.tocando = false; Som.pausou('video'); }
+        else if (e.data === 0) { vd.tocando = false; Som.terminou('video'); }
+      },
+    },
+  });
+  Som.registrar('video', () => { try { vd.player?.pauseVideo(); } catch {} });
+}
+$('#vid-ant').onclick = () => { vd.tocando = false; mostrarVideo(vd.i - 1); };
+$('#vid-prox').onclick = () => { vd.tocando = false; mostrarVideo(vd.i + 1); };
+
+
+/* =========================================================
    Áudio: um só toca por vez. Enquanto toca, o sub-quadrante não muda;
    se pausar e não retomar em 15 s, a alternância volta.
    ========================================================= */
@@ -1036,12 +1137,13 @@ const q2 = new Giro($('#q2'), i => {
   $('#q2-link').hidden = !Q2_LINKS[i][0];
   requestAnimationFrame(() => encaixar($('#q2')));
 });
-const LINKS = [['https://www.inoreader.com/', 'Abrir Inoreader ↗'], [HOMILIA, 'Abrir a Homilia ↗'], [SESSAO, 'Abrir a Sessão ↗']];
+const LINKS = [['https://www.inoreader.com/', 'Abrir Inoreader ↗'], [HOMILIA, 'Abrir a Homilia ↗'], [SESSAO, 'Abrir a Sessão ↗'], ['https://www.youtube.com/feed/subscriptions', 'Abrir o YouTube ↗']];
 const qd = new Giro($('#qd'), i => {
-  $('#qd').classList.toggle('ent', i === 2);
+  $('#qd').classList.toggle('ent', i === 2 || i === 3);
   $('#qd-link').href = LINKS[i][0]; $('#qd-link').textContent = LINKS[i][1];
   i === 0 ? mostrarNoticia(0) : clearTimeout(nt.t);
   i === 2 ? mostrarSessao(0) : clearTimeout(ss.t);
+  if (i === 3) mostrarVideo(vd.tocando ? vd.i : 0); else { clearTimeout(vd.t); if (!vd.tocando) pararPlayer(); }
   requestAnimationFrame(() => encaixar($('#qd')));
 });
 
@@ -1049,7 +1151,7 @@ relogio(); setInterval(relogio, 1000);
 ajustarPodcasts();
 renderCal(); renderLuz();
 carregarTempo();
-carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
+carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarVideos(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
 
 let diaAtual = chaveDia(new Date());
 setInterval(() => {
@@ -1061,6 +1163,7 @@ setInterval(carregarTempo, 20 * 60e3);
 setInterval(carregarAgenda, 10 * 60e3);
 setInterval(carregarResumo, 15 * 60e3);
 setInterval(carregarSessao, 60 * 60e3);
+setInterval(carregarVideos, 60 * 60e3);
 setInterval(carregarFeeds, 5 * 60e3);
 setInterval(() => { if (!Som.ativa) { carregarPodcastDia(); carregarHomilia(); } }, 30 * 60e3);
 

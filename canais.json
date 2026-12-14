@@ -1,0 +1,444 @@
+{
+ "canais": [
+  {
+   "id": "UC_oToDrJ6uca7d1dFVBmLtg",
+   "nome": "Canal GOAT",
+   "prioridade": 3
+  },
+  {
+   "id": "UCZiYbVptd3PVPf4f6eR6UaQ",
+   "nome": "CazéTV",
+   "prioridade": 3
+  },
+  {
+   "id": "UCYhcXzgTL4AYPYk-9bdlI1g",
+   "nome": "Edson Castro [Oficial]",
+   "prioridade": 3
+  },
+  {
+   "id": "UCgCKagVhzGnZcuP9bSMgMCg",
+   "nome": "ge tv",
+   "prioridade": 3
+  },
+  {
+   "id": "UCjY_LBR_7-Ile0MAsbeJWBg",
+   "nome": "PH Santos",
+   "prioridade": 3
+  },
+  {
+   "id": "UCMcc9elPZGpg6eU4i3YaCpA",
+   "nome": "SportyNet",
+   "prioridade": 3
+  },
+  {
+   "id": "UCs-6sCz2LJm1PrWQN4ErsPw",
+   "nome": "TNT Sports Brasil",
+   "prioridade": 3
+  },
+  {
+   "id": "UC9fSZHEh6XsRpX-xJc6lT3A",
+   "nome": "UrAvgConsumer",
+   "prioridade": 3
+  },
+  {
+   "id": "UC5So3EfqF5CaExjHEEgA8dg",
+   "nome": "2quadrinhos",
+   "prioridade": 2
+  },
+  {
+   "id": "UCeM_OhUX_fBkKhJbdDhO7eA",
+   "nome": "Alberto Brandão | Startup da Real",
+   "prioridade": 2
+  },
+  {
+   "id": "UCWKtHaeXVzUscYGcm0hEunw",
+   "nome": "BRKsEDU",
+   "prioridade": 2
+  },
+  {
+   "id": "UC_bXJnsgwOqEPA_-6N6faKw",
+   "nome": "Canaltech",
+   "prioridade": 2
+  },
+  {
+   "id": "UC2oZNzo6o37qejkFQE2dIAA",
+   "nome": "Carol Moreira",
+   "prioridade": 2
+  },
+  {
+   "id": "UCPUH1kyKBJ61iv47rgx9ENQ",
+   "nome": "Cortes da CazéTV",
+   "prioridade": 2
+  },
+  {
+   "id": "UCX9AkKp_kixtLvIILx2EewA",
+   "nome": "EntreMigas",
+   "prioridade": 2
+  },
+  {
+   "id": "UCw5-xj3AKqEizC7MvHaIPqA",
+   "nome": "ESPN Brasil",
+   "prioridade": 2
+  },
+  {
+   "id": "UCfyWVInB4nPkZGgiVwGtAiw",
+   "nome": "Falando de Carro",
+   "prioridade": 2
+  },
+  {
+   "id": "UC2bZgihqibFD_vhaYEXQZFg",
+   "nome": "Galãs Feios",
+   "prioridade": 2
+  },
+  {
+   "id": "UCfUE4aSsJSOmeGcnwue9TnQ",
+   "nome": "Gustavo Cunha",
+   "prioridade": 2
+  },
+  {
+   "id": "UCKy1dAqELo0zrOtPkf0eTMw",
+   "nome": "IGN",
+   "prioridade": 2
+  },
+  {
+   "id": "UCC1QUJZGfqrSGwwYXvZhqig",
+   "nome": "Isabela Boscov",
+   "prioridade": 2
+  },
+  {
+   "id": "UCmEClzCBDx-vrt0GuSKBd9g",
+   "nome": "Jovem Nerd",
+   "prioridade": 2
+  },
+  {
+   "id": "UCFnL-aA5QFVGCSZEI0OJh-w",
+   "nome": "NauticoNET",
+   "prioridade": 2
+  },
+  {
+   "id": "UCaSAM5kna2KyX-uVLSGr8PQ",
+   "nome": "omeleteve",
+   "prioridade": 2
+  },
+  {
+   "id": "UC_4lDDw0zSsl49JtKQuLHlg",
+   "nome": "THE RAFCAVE",
+   "prioridade": 2
+  },
+  {
+   "id": "UClxEIjZohVtqzeK39aMXftw",
+   "nome": "Timbucast",
+   "prioridade": 2
+  },
+  {
+   "id": "UC6O4MP4sjiFSm5xYdNJTTZQ",
+   "nome": "TV Timba",
+   "prioridade": 2
+  },
+  {
+   "id": "UC5v8HxjUpGPY-qNpl3vuK1w",
+   "nome": "99Vidas Podcast | Nostalgia e Videogames",
+   "prioridade": 1
+  },
+  {
+   "id": "UCRkcYCB5DXBZOfWsJn58oxw",
+   "nome": "A Maravilhosa Cozinha de Jack",
+   "prioridade": 1
+  },
+  {
+   "id": "UC0Ul9fFpdGeDao2ioZEwN7Q",
+   "nome": "Andrew Prime",
+   "prioridade": 1
+  },
+  {
+   "id": "UCGNdGepMFVqPNgaCkNBdiLw",
+   "nome": "B9",
+   "prioridade": 1
+  },
+  {
+   "id": "UCXep7NHMFbor11HDjlvqXZg",
+   "nome": "blogdojotace",
+   "prioridade": 1
+  },
+  {
+   "id": "UC5lDVbmgb-sAcx2fjwy3KQA",
+   "nome": "Booredatwork.com",
+   "prioridade": 1
+  },
+  {
+   "id": "UCdjfT3lvUPknnj8UuwFyEzQ",
+   "nome": "Caderninho da Bel",
+   "prioridade": 1
+  },
+  {
+   "id": "UCtrjFP7i92_30uv6IehwE5Q",
+   "nome": "Cadê a chave?",
+   "prioridade": 1
+  },
+  {
+   "id": "UCH2VZQBLFTOp6I_qgnBJCuQ",
+   "nome": "Canal Nostalgia",
+   "prioridade": 1
+  },
+  {
+   "id": "UCoq0GsQGEHE8f6CXIiw2NvQ",
+   "nome": "CAR.BLOG.BR",
+   "prioridade": 1
+  },
+  {
+   "id": "UC-PjJT0RVURj_L6D8D3WIww",
+   "nome": "Castro Brothers",
+   "prioridade": 1
+  },
+  {
+   "id": "UCurl4RJpmlVmUJUiTWyGWAA",
+   "nome": "Cinema com Rapadura",
+   "prioridade": 1
+  },
+  {
+   "id": "UCuxfOdbKQy0tgGXcm9sjHiw",
+   "nome": "Coisa de Nerd",
+   "prioridade": 1
+  },
+  {
+   "id": "UCYHoklrO1e_gpdBIjQFWvsQ",
+   "nome": "Comics, Toys & Travels",
+   "prioridade": 1
+  },
+  {
+   "id": "UCYloOmm6y50EduWODAP5Wzw",
+   "nome": "Cortes Timbucast",
+   "prioridade": 1
+  },
+  {
+   "id": "UCO_PCFjxUIDzOHKJpMiNdsg",
+   "nome": "didibraguinha",
+   "prioridade": 1
+  },
+  {
+   "id": "UC9PBzalIcEQCsiIkq36PyUA",
+   "nome": "Digital Foundry",
+   "prioridade": 1
+  },
+  {
+   "id": "UCzEGA09MO7MjI26axVq265g",
+   "nome": "Editora JBC",
+   "prioridade": 1
+  },
+  {
+   "id": "UC-6OW5aJYBFM33zXQlBKPNA",
+   "nome": "Engadget",
+   "prioridade": 1
+  },
+  {
+   "id": "UCHq6_zQRTr9_R_KtKZ2O38Q",
+   "nome": "EuTestei",
+   "prioridade": 1
+  },
+  {
+   "id": "UCMLMnpzB7f06mq0Kx3oFzew",
+   "nome": "Fred Caldeira",
+   "prioridade": 1
+  },
+  {
+   "id": "UCZHCaC9ZsDjMMQ4w7V8H3Ig",
+   "nome": "Futebol pelo Mundo",
+   "prioridade": 1
+  },
+  {
+   "id": "UCbu2SsF-Or3Rsn3NxqODImw",
+   "nome": "GameSpot",
+   "prioridade": 1
+  },
+  {
+   "id": "UCC6f63SXY0CDpsPGDBtTWVg",
+   "nome": "Henry Bugalho",
+   "prioridade": 1
+  },
+  {
+   "id": "UCOdbQkzDxidN47H1sqohBXw",
+   "nome": "Hyper Omelete",
+   "prioridade": 1
+  },
+  {
+   "id": "UCfg4PAgKIurlvYJRhhukv_g",
+   "nome": "IGN Brasil",
+   "prioridade": 1
+  },
+  {
+   "id": "UCs5JNr8iY_xT3UH0hKcSXog",
+   "nome": "Jacaré Banguela",
+   "prioridade": 1
+  },
+  {
+   "id": "UCYhcqPZ1MmEcuTYhRZkyDlA",
+   "nome": "Jovem Nerd Universe",
+   "prioridade": 1
+  },
+  {
+   "id": "UClj_QMGW8wLzvsSdAUfJbAg",
+   "nome": "Judão",
+   "prioridade": 1
+  },
+  {
+   "id": "UCCbD39MVnMsTLGxsHLnOKlg",
+   "nome": "Loop Infinito",
+   "prioridade": 1
+  },
+  {
+   "id": "UCrR3Pb60RA7lks1zV_LYauw",
+   "nome": "Lucky Salamander",
+   "prioridade": 1
+  },
+  {
+   "id": "UCiTxWhcBqrRp3NZCEpKbXiA",
+   "nome": "Lully de Verdade",
+   "prioridade": 1
+  },
+  {
+   "id": "UC550xSd-GpQOJYk9O57tf1Q",
+   "nome": "maniageek",
+   "prioridade": 1
+  },
+  {
+   "id": "UCr3S50A3UmXeBsHBTHCW-Ow",
+   "nome": "Marcelo Bechler",
+   "prioridade": 1
+  },
+  {
+   "id": "UCtlSLZ4-E04Jp4cwfubVr7A",
+   "nome": "Maria José Melo",
+   "prioridade": 1
+  },
+  {
+   "id": "UCO_Jxh3pRfrPROu-W83-iqQ",
+   "nome": "Matando Robôs Gigantes",
+   "prioridade": 1
+  },
+  {
+   "id": "UCpkZ7Z_J8RJvRtYc3JQdh0g",
+   "nome": "mikannn",
+   "prioridade": 1
+  },
+  {
+   "id": "UCzySGyh1QVkPar3ZjV0TiZA",
+   "nome": "Mobiauto",
+   "prioridade": 1
+  },
+  {
+   "id": "UCjdAZv86_vIa4eQA36bACSQ",
+   "nome": "MRFOURKAY",
+   "prioridade": 1
+  },
+  {
+   "id": "UClu474HMt895mVxZdlIHXEA",
+   "nome": "Nerdologia",
+   "prioridade": 1
+  },
+  {
+   "id": "UCr5OeB8s6JolHpT8aLtyB_Q",
+   "nome": "Omelete Z",
+   "prioridade": 1
+  },
+  {
+   "id": "UCpfgWROl2Nc2Fk4NXOIcsCQ",
+   "nome": "Pablo Villaça",
+   "prioridade": 1
+  },
+  {
+   "id": "UCG4ce5OEx6jgBaxk8tjRR-A",
+   "nome": "Panini Comics",
+   "prioridade": 1
+  },
+  {
+   "id": "UCoLhHgqU7k7yBL_IcCNS-5w",
+   "nome": "Paróquia do Rosário de Boa Viagem",
+   "prioridade": 1
+  },
+  {
+   "id": "UComPN_QsqsMufC01n4xn5ng",
+   "nome": "Pausa para Livros",
+   "prioridade": 1
+  },
+  {
+   "id": "UCcq1Xu3SKcwE1CpzGi-N68g",
+   "nome": "Pipoca & Nanquim",
+   "prioridade": 1
+  },
+  {
+   "id": "UCBFLqK7PAP9DQ3JpIrWFI7w",
+   "nome": "Pipocando",
+   "prioridade": 1
+  },
+  {
+   "id": "UC-2Y8dQb0S6DtpxNgAKoJKA",
+   "nome": "PlayStation",
+   "prioridade": 1
+  },
+  {
+   "id": "UC6i4mzH3OPrZV0p64zoz-Ww",
+   "nome": "PlayStation Brasil",
+   "prioridade": 1
+  },
+  {
+   "id": "UC_Sc87RC_QnXmljlcKJwL9g",
+   "nome": "Rafael Oliveira",
+   "prioridade": 1
+  },
+  {
+   "id": "UCocWRG-uTqtvLUzGJI2seXQ",
+   "nome": "Receitas de Minuto por Chef Gi Souza",
+   "prioridade": 1
+  },
+  {
+   "id": "UChmOR1T5ZNnbRUba3lHRTOg",
+   "nome": "República Coisa de Nerd",
+   "prioridade": 1
+  },
+  {
+   "id": "UCdmGjywrxeOPfC7vDllmSgQ",
+   "nome": "TecMundo",
+   "prioridade": 1
+  },
+  {
+   "id": "UCHCcdjkFeWndu5UixT1xswQ",
+   "nome": "The Enemy",
+   "prioridade": 1
+  },
+  {
+   "id": "UCddiUEpeqJcYeBxX1IVBKvQ",
+   "nome": "The Verge",
+   "prioridade": 1
+  },
+  {
+   "id": "UC-_T97zvbTtXSQI9nVlOFrQ",
+   "nome": "Thiago Romariz",
+   "prioridade": 1
+  },
+  {
+   "id": "UCHciFdEYC1lbFTufSHyyqVQ",
+   "nome": "Um Torcedor pelo Mundo",
+   "prioridade": 1
+  },
+  {
+   "id": "UCLM2EN8ZGaiJQCyOwaPpAFg",
+   "nome": "Vinícius Sarquis",
+   "prioridade": 1
+  },
+  {
+   "id": "UCupqHNRTEHjNtq9X8djWyaQ",
+   "nome": "Voxel",
+   "prioridade": 1
+  },
+  {
+   "id": "UCH-BU-Os3JSo2L8lBQxE8KA",
+   "nome": "Xsports",
+   "prioridade": 1
+  },
+  {
+   "id": "UCuVIWETFdxzwlHEHMbhm2_w",
+   "nome": "Zangado",
+   "prioridade": 1
+  }
+ ]
+}
