@@ -8,10 +8,8 @@ jobs:
     steps:
       - run: |
           set +e
-          for base in 'https://queridodiario.ok.org.br/api' 'https://api.queridodiario.ok.org.br'; do
-            echo "=== base $base"
-            curl -s -m 40 -o /tmp/r.json -w 'HTTP %{http_code} em %{time_total}s\n' -G "$base/gazettes" --data-urlencode "territory_ids=2611606" --data-urlencode "querystring=\"Secretaria de Infraestrutura\"" --data-urlencode "published_since=2026-09-01" --data-urlencode "excerpt_size=200" --data-urlencode "number_of_excerpts=1" --data-urlencode "size=3" --data-urlencode "sort_by=descending_date"
-            head -c 1500 /tmp/r.json; echo
-            curl -s -m 40 -o /tmp/c.json -w 'cidades HTTP %{http_code}\n' "$base/cities?city_name=Recife"; head -c 400 /tmp/c.json; echo
-          done
-          echo "=== DOME"; curl -s -m 40 -o /dev/null -w 'HTTP %{http_code}\n' -A 'Mozilla/5.0' 'https://dome.recife.pe.gov.br/'
+          base='https://queridodiario.ok.org.br/api'
+          curl -s -m 40 -I -A 'Mozilla/5.0' "$base/gazettes?territory_ids=2611606&size=1" | grep -iE '^(HTTP|location|cf-|server)'
+          echo "=== seguindo"
+          curl -sL -m 60 -A 'Mozilla/5.0 (dashboard-pessoal)' -o /tmp/r.json -w 'HTTP %{http_code} final %{url_effective}\n' -G "$base/gazettes" --data-urlencode "territory_ids=2611606" --data-urlencode "querystring=\"Secretaria de Infraestrutura\"" --data-urlencode "published_since=2026-09-01" --data-urlencode "excerpt_size=200" --data-urlencode "number_of_excerpts=1" --data-urlencode "size=3" --data-urlencode "sort_by=descending_date"
+          head -c 1800 /tmp/r.json; echo
