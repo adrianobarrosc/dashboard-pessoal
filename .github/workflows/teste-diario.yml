@@ -1,0 +1,15 @@
+name: Teste Diário Oficial
+on:
+  push:
+    branches: [teste-diario]
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for q in '"Secretaria de Infraestrutura"' 'SEINFRA' 'UNIKA' '"CS Brasil"'; do
+            echo "=== $q"
+            curl -sG 'https://api.queridodiario.ok.org.br/gazettes' --data-urlencode "territory_ids=2611606" --data-urlencode "querystring=$q" --data-urlencode "published_since=2026-09-01" --data-urlencode "excerpt_size=200" --data-urlencode "number_of_excerpts=1" --data-urlencode "size=3" --data-urlencode "sort_by=descending_date" | head -c 1200; echo
+          done
+          echo "=== recentes Recife"; curl -s 'https://api.queridodiario.ok.org.br/gazettes?territory_ids=2611606&size=3&sort_by=descending_date' | head -c 700; echo
+          echo "=== DOME"; curl -s -o /dev/null -w '%{http_code}\n' 'https://dome.recife.pe.gov.br/'
