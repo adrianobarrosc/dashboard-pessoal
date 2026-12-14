@@ -313,48 +313,97 @@ const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const fmtHM = min => `${pad(Math.floor(min / 60) % 24)}h${pad(Math.round(min % 60))}`;
 const dur = min => min < 60 ? `${Math.round(min)} min` : `${Math.floor(min / 60)}h${min % 60 ? pad(Math.round(min % 60)) : ''}`;
 const UV = v => v < 3 ? ['baixo', 'var(--ok)'] : v < 6 ? ['moderado', 'var(--dourado)'] : v < 8 ? ['alto', '#e0a060'] : v < 11 ? ['muito alto', 'var(--acento)'] : ['extremo', 'var(--acento)'];
-// treino da semana (sugestão para cumprir 3 musculações + 3 cardios do protocolo)
-const TREINO = ['descanso ativo: caminhada leve e alongamento', 'musculação com os halteres (compostos, 2–3 séries efetivas)', 'cardio moderado: 30 min de bicicleta', 'musculação com os halteres — dia de pernas', 'cardio intervalado: tiros curtos na bicicleta', 'musculação com os halteres (compostos)', 'cardio longo e leve: ~1 h de bicicleta em ritmo de conversa'];
+// Semana de treino do livro: 3 de musculação e 3 de cardio, encaixada na sua semana (0 = domingo)
+const TREINO = [
+  'cardio longo e leve: 45 a 75 min de bicicleta, em ritmo de conversa, sem pausas',
+  'musculação de pernas: quadríceps, posteriores e panturrilhas com os halteres',
+  'descanso: só caminhar e, se quiser, 10 min de mobilidade',
+  'musculação de tronco: peito, costas e abdômen com os halteres',
+  'cardio moderado: 25 a 30 min de bicicleta, puxado mas sustentável',
+  'cardio intenso e curto: 6 a 17 min de tiros na bicicleta, com aquecimento',
+  'musculação de ombros, bíceps, tríceps e abdômen com os halteres',
+];
 
-// janelas do dia, na ordem; cada uma com o protocolo e dicas práticas para a sua rotina
+// Janelas do dia com o protocolo e dicas práticas — escritas a partir de "Protocols", de Andrew Huberman,
+// adaptadas à sua rotina (acordar 5h30, expediente 9h–17h, tempo livre a partir das 20h, dormir 21h30)
 function janelas(d, sol) {
   const util = d.getDay() !== 0 && d.getDay() !== 6;
   const nasc = sol?.nasc ?? hm('05:00'), por = sol?.por ?? hm('17:30');
   const treino = TREINO[d.getDay()];
   return [
-    { de: 0, ate: hm('04:30'), ico: '🌙', t: 'Hora de dormir', p: 'Quarto escuro e cama',
-      dicas: ['Se acordar de madrugada, fique no escuro e respire com expirações longas.', 'Nada de tela: a luz do celular avisa ao cérebro que já é dia.'] },
+    { de: 0, ate: hm('04:30'), ico: '🌙', t: 'Hora de dormir', p: 'Quarto escuro, fresco e sem telas',
+      dicas: ['Acordou de madrugada? Fique no escuro e respire com expirações longas; se o sono não voltar, um relaxamento guiado (NSDR) é melhor do que rolar na cama.',
+        'Se acordar com frio perto do amanhecer, coloque meias ou um agasalho e volte a dormir: aquecer o corpo nas últimas horas de sono ajuda a acordar mais disposto.',
+        'Nada de celular agora: qualquer luz forte nessa hora atrapalha o sono e a manhã seguinte.'] },
     { de: hm('04:30'), ate: hm('05:40'), ico: '💧', t: 'Ao acordar', p: 'Acordar no horário · Beber água',
-      dicas: ['Deixe a garrafa de água ao lado da cama na noite anterior: beba antes de pegar o celular.', 'Mesmo horário de acordar no fim de semana mantém o relógio biológico estável.', `O sol nasce às ${fmtHM(nasc)}: emende a água com a luz lá fora.`] },
-    { de: hm('05:40'), ate: hm('06:15'), ico: '🌅', t: 'Luz do sol nos olhos', p: '10 a 15 minutos ao ar livre',
-      dicas: ['Vidro de janela filtra boa parte do efeito: vá à varanda ou à rua.', 'Junte com outro hábito: tome a água ou faça o alongamento do treino lá fora.', 'Dia nublado também vale; só fique um pouco mais.'] },
-    { de: hm('06:15'), ate: hm('08:00'), ico: '🏋️', t: 'Exercício do dia', p: `Sugestão para hoje: ${treino}`,
-      dicas: ['Deixe os halteres e a roupa à vista na noite anterior: menos decisão de manhã.', 'Comece pelo aquecimento de 5 min na bicicleta; o resto flui.', 'Depois do dia de pernas, o dia seguinte é mais leve.'] },
+      dicas: ['Beba de 500 a 700 ml de água antes de qualquer outra coisa, inclusive do café.',
+        'Antes de levantar, fique 5 minutos sentado na cama, de olhos fechados, só observando a respiração. Se der vontade de levantar antes, fique: é treino de resiliência.',
+        'Deixe o café para 30 a 90 minutos depois de acordar: ajuda a evitar a queda de energia no começo da tarde.',
+        `O sol nasce às ${fmtHM(nasc)}. Se acordar antes, espere o dia clarear para a luz lá fora.`] },
+    { de: hm('05:40'), ate: hm('06:15'), ico: '🌅', t: 'Luz do sol nos olhos', p: '10 a 15 minutos ao ar livre, de frente para o sol',
+      dicas: ['Janela e para-brisa filtram boa parte da luz que importa: vá à varanda ou à rua.',
+        'Sem óculos escuros e sem boné nesses minutos. Não olhe direto para o sol; basta ficar de frente para ele.',
+        'Dia nublado também vale, e é quando mais importa: só fique um pouco mais lá fora.',
+        'Junte com outro hábito: tome a água ou faça o aquecimento do treino lá fora.'] },
+    { de: hm('06:15'), ate: hm('08:00'), ico: '🏋️', t: 'Exercício do dia', p: `Hoje: ${treino}`,
+      dicas: ['Treinar nas primeiras horas do dia reforça o pico natural de energia da manhã e ajuda o sono à noite.',
+        'Na musculação, poucas séries bem feitas bastam: 2 a 3 séries efetivas por exercício, em amplitude completa.',
+        'Beba água durante o treino em pequenos goles, a cada 15 ou 20 minutos.',
+        'Duas a quatro vezes por semana, feche o treino com 10 minutos de mobilidade (punhos, quadril, ombros e coluna).',
+        'Sem tempo para o treino completo? 5 a 10 minutos de polichinelos ou corda já ajudam a acordar o corpo.'] },
     { de: hm('08:00'), ate: hm('09:00'), ico: '🚌', t: 'A caminho do trabalho', p: 'Preparar o bloco de foco',
-      dicas: ['No trajeto, escolha a primeira tarefa difícil do dia: chegar sabendo por onde começar poupa a manhã.', 'Ouça a Homilia ou o podcast do dia aqui no dashboard durante o deslocamento.'] },
+      dicas: ['Pense na meta da semana e no principal obstáculo até ela (contraste mental): isso dá mais senso de urgência do que esperar a motivação.',
+        'Escolha agora a primeira tarefa difícil do dia: chegar sabendo por onde começar poupa a manhã.',
+        'Ouça a Homilia ou o podcast do dia aqui no dashboard durante o deslocamento.'] },
     util
-      ? { de: hm('09:00'), ate: hm('10:30'), ico: '🎯', t: 'Bloco de foco profundo', p: '90 minutos, celular longe',
-          dicas: ['Celular na gaveta ou em outra sala, no silencioso — não basta virar a tela.', 'Feche o e-mail e deixe só o documento da tarefa aberto.', 'Um timer de 90 min no Ulanzi ajuda a não olhar o relógio.'] }
+      ? { de: hm('09:00'), ate: hm('10:30'), ico: '🎯', t: 'Bloco de foco profundo', p: '90 minutos, celular fora da sala',
+          dicas: ['Celular em outro cômodo, não só virado: ter o aparelho por perto já reduz o foco, mesmo em silêncio.',
+            'Mire numa dificuldade um pouco acima do seu nível: errar de vez em quando é o sinal de que o cérebro está aprendendo.',
+            'Pausas curtas de 5 a 10 minutos sem fazer nada (sem celular!) no meio do bloco ajudam a fixar o que você estudou.',
+            'Ao terminar, tire 1 a 5 minutos para repassar de cabeça o que fez ou leu: o que você testa, você lembra.'] }
       : { de: hm('09:00'), ate: hm('10:30'), ico: '☕', t: 'Manhã livre', p: 'Fim de semana sem bloco de foco',
-          dicas: ['Aproveite a luz da manhã ao ar livre e algum movimento leve.', 'Bom horário para o treino longo e leve, se ainda não fez.'] },
+          dicas: ['Aproveite para ficar mais tempo ao ar livre e se mexer.',
+            'Bom horário para o treino mais longo, se ainda não fez.',
+            'Pegue de 20 a 30 minutos de sol na pele, de bermuda e camiseta, cedo, antes do UV subir.'] },
     { de: hm('10:30'), ate: hm('12:00'), ico: '🫁', t: 'Suspiro fisiológico', p: '1 a 3 vezes, e sempre que bater o estresse',
-      dicas: ['Duas inspirações pelo nariz, a segunda completando a primeira, e uma expiração longa pela boca.', 'Use antes de responder um e-mail difícil ou de uma reunião tensa.', 'Prenda a garrafa de água à vista: a meta do dia é ~2,3 litros.'] },
-    { de: hm('12:00'), ate: hm('12:45'), ico: '🥗', t: 'Almoço caprichado', p: 'Proteína, verduras e fermentados',
-      dicas: ['Monte o prato começando por vegetais e proteína; o amido fica para mais tarde.', 'Evite muito amido junto com muita gordura: o sono da tarde agradece.'] },
+      dicas: ['Inspire fundo pelo nariz, complete com uma segunda inspiração curta e solte o ar devagar pela boca, até esvaziar. Uma vez já costuma bastar.',
+        'Use antes de responder um e-mail difícil ou de entrar numa reunião tensa.',
+        'Para cada 30 minutos sentado, levante e ande por uns 5. A meta do dia é de 7 a 10 mil passos.',
+        'Água: a meta é cerca de 2,4 litros nas primeiras dez horas do dia. Confira a garrafa.'] },
+    { de: hm('12:00'), ate: hm('12:45'), ico: '🥗', t: 'Almoço caprichado', p: 'Proteína primeiro, depois o resto',
+      dicas: ['Comece pela proteína (carne magra, frango, peixe, ovos), depois os carboidratos e por último a salada: sacia mais e ajuda a digestão.',
+        'Prefira comida de verdade, de um ingrediente só; molhos prontos e industrializados costumam ter açúcar escondido.',
+        'Inclua um fermentado com pouco açúcar, como iogurte natural, coalhada ou kefir.',
+        'Último café do dia por volta do almoço: a cafeína fica no corpo por 8 a 10 horas e você dorme às 21h30.'] },
     { de: hm('12:45'), ate: hm('13:30'), ico: '🚶', t: 'Caminhada depois de comer', p: '5 a 10 minutos',
-      dicas: ['Uma volta no quarteirão ou subir e descer escadas resolve.', 'Tem ligação para fazer? Faça andando.'] },
-    { de: hm('13:30'), ate: hm('17:00'), ico: '💧', t: 'Tarde', p: 'Água, pausas e suspiros',
-      dicas: ['Confira a garrafa: a meta é ~2,3 litros até o fim do dia.', 'A cada hora sentado, levante por 2 minutos.', 'Bateu o cansaço? Suspiro fisiológico antes do café.'] },
-    { de: hm('17:00'), ate: Math.max(hm('18:00'), por + 30), ico: '🌇', t: 'Luz do fim da tarde', p: `Pôr do sol às ${fmtHM(por)}`,
-      dicas: ['Faça parte da volta a pé: desça um ponto antes ou caminhe até o ponto seguinte.', 'Olhar a luz do entardecer ao ar livre protege contra o efeito da luz artificial à noite.'] },
+      dicas: ['Caminhar logo depois de comer é quando a caminhada mais rende para a saúde.',
+        'Uma volta no quarteirão, ou subir e descer escadas, resolve.',
+        'Tem ligação para fazer? Faça andando.'] },
+    { de: hm('13:30'), ate: hm('17:00'), ico: '💧', t: 'Tarde', p: 'Água, pausas e descanso profundo',
+      dicas: ['Bateu o cansaço? 10 a 20 minutos de relaxamento guiado (NSDR, ou yoga nidra) recuperam mais do que outro café.',
+        'Se precisar cochilar, no máximo 20 minutos, e não tarde demais para não atrapalhar a noite.',
+        'De vez em quando, puxe a atenção para o presente: que cheiro tem esta sala? Está quente ou frio? Ajuda a sair do piloto automático.',
+        'Continue as pausas de 5 minutos em pé a cada meia hora sentado.'] },
+    { de: hm('17:00'), ate: Math.max(hm('18:00'), por + 30), ico: '🌇', t: 'Luz do fim da tarde', p: `10 a 15 min lá fora antes do pôr do sol (${fmtHM(por)})`,
+      dicas: ['Faça parte da volta a pé, olhando para o oeste: desça um ponto antes ou caminhe até o ponto seguinte.',
+        'Ver a luz do entardecer ao ar livre ajuda a proteger o sono do efeito das luzes artificiais da noite.',
+        'Sem óculos escuros e sem janela no meio, como de manhã. Dia nublado também vale.'] },
     { de: Math.max(hm('18:00'), por + 30), ate: hm('20:00'), ico: '🕯️', t: 'Anoitecer', p: 'Luzes baixas e quentes',
-      dicas: ['Em casa, prefira abajures a luz forte de teto.', 'Jantar com o amido do dia, longe da hora de dormir.', 'Brilho do celular no mínimo a partir de agora.'] },
+      dicas: ['Em casa, prefira abajures e luzes amareladas ou âmbar a luz branca forte de teto.',
+        'Jantar: aqui entram os carboidratos do dia, como arroz, batata ou macarrão, longe da hora de dormir.',
+        'Se for beber, que seja agora e pouco: álcool nas horas antes de dormir piora o sono profundo.',
+        'Diminua o brilho das telas e ative o modo noturno do celular.'] },
     { de: hm('20:00'), ate: hm('21:15'), ico: '🎧', t: 'Momento só seu', p: 'Silêncio, desenho ou música por 20 min',
-      dicas: ['Não é tela nem tarefa: é só estar.', 'Uma música inteira, de olhos fechados, já conta.', 'Combine com a família um horário em que você some por 20 min.'] },
+      dicas: ['Não é tela nem tarefa: é só estar.',
+        'Um banho quente uma ou duas horas antes de deitar ajuda o corpo a esfriar depois e facilita o sono.',
+        'Deixe a garrafa de água de amanhã ao lado da cama e a roupa do treino à vista.'] },
     { de: hm('21:15'), ate: hm('21:30'), ico: '✍️', t: 'Gratidão', p: 'Anote uma coisa boa do dia',
       dicas: ['Uma linha basta, no app Protocolos.', 'Vale coisa pequena: um café bom, uma conversa, um problema resolvido.'] },
     { de: hm('21:30'), ate: 24 * 60, ico: '🌙', t: 'Quarto escuro e cama', p: 'Dormir de lado, cabeça levemente elevada',
-      dicas: ['Carregue o celular fora do quarto.', 'Use máscara se entrar alguma luz.', 'Amanhã o despertador toca às 5h30.'] },
+      dicas: ['Quarto fresco ajuda a dormir: no Recife, o ar-condicionado entre 18 e 21 °C é o ponto certo.',
+        'Deixe pés e mãos poderem sair do lençol: é por eles que o corpo perde calor para pegar no sono.',
+        'Celular fora do quarto e sem telas na última hora: a luz delas atrasa o sono.',
+        'Quarto o mais escuro possível; use máscara se entrar luz da rua.'] },
   ];
 }
 function solDoDia() {
@@ -400,6 +449,7 @@ function renderLuz() {
       <div class="luz-p">${esc(atual.p)}</div>
       <p class="luz-dica" data-fit>💡 ${esc(dica)}${outra && outra !== dica ? ` ${esc(outra)}` : ''}</p>
       <div class="luz-prox">Depois, às ${fmtHM(prox.de)}: <b>${prox.ico} ${esc(prox.t)}</b></div>
+      <div class="luz-fonte">Dicas baseadas em <i>Protocols</i>, de Andrew Huberman</div>
     </div></div>`;
   encaixar(el);
 }
