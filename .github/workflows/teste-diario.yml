@@ -7,9 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for q in '"Secretaria de Infraestrutura"' 'SEINFRA' 'UNIKA' '"CS Brasil"'; do
-            echo "=== $q"
-            curl -sG 'https://api.queridodiario.ok.org.br/gazettes' --data-urlencode "territory_ids=2611606" --data-urlencode "querystring=$q" --data-urlencode "published_since=2026-09-01" --data-urlencode "excerpt_size=200" --data-urlencode "number_of_excerpts=1" --data-urlencode "size=3" --data-urlencode "sort_by=descending_date" | head -c 1200; echo
+          set +e
+          for base in 'https://queridodiario.ok.org.br/api' 'https://api.queridodiario.ok.org.br'; do
+            echo "=== base $base"
+            curl -s -m 40 -o /tmp/r.json -w 'HTTP %{http_code} em %{time_total}s\n' -G "$base/gazettes" --data-urlencode "territory_ids=2611606" --data-urlencode "querystring=\"Secretaria de Infraestrutura\"" --data-urlencode "published_since=2026-09-01" --data-urlencode "excerpt_size=200" --data-urlencode "number_of_excerpts=1" --data-urlencode "size=3" --data-urlencode "sort_by=descending_date"
+            head -c 1500 /tmp/r.json; echo
+            curl -s -m 40 -o /tmp/c.json -w 'cidades HTTP %{http_code}\n' "$base/cities?city_name=Recife"; head -c 400 /tmp/c.json; echo
           done
-          echo "=== recentes Recife"; curl -s 'https://api.queridodiario.ok.org.br/gazettes?territory_ids=2611606&size=3&sort_by=descending_date' | head -c 700; echo
-          echo "=== DOME"; curl -s -o /dev/null -w '%{http_code}\n' 'https://dome.recife.pe.gov.br/'
+          echo "=== DOME"; curl -s -m 40 -o /dev/null -w 'HTTP %{http_code}\n' -A 'Mozilla/5.0' 'https://dome.recife.pe.gov.br/'
