@@ -265,11 +265,11 @@ async function carregarTempo() {
     ls.set('dash-local', l);
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}` +
       '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day,precipitation' +
-      '&hourly=temperature_2m,precipitation_probability,weather_code,is_day,uv_index' +
+      '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day,uv_index' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max' +
       '&timezone=auto&forecast_days=5';
     const t = await pegarJSON(u, false);
-    tempoDia = t; renderLuz();
+    tempoDia = t; renderLuz(); avisoChuva();
     const c = t.current, w = wmo(c.weather_code, c.is_day);
     const agoraH = c.time.slice(0, 13);
     let i0 = t.hourly.time.findIndex(x => x.slice(0, 13) === agoraH); if (i0 < 0) i0 = 0;
@@ -648,7 +648,7 @@ function compactarResumo(el) {
   while (sobra() && its.length > 1) { const x = its.pop(); x.style.display = 'none'; escondidos.unshift(x); texto(); }
   if (!aviso.textContent) aviso.remove();
 }
-const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗'], ['', '']];
+const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗'], ['', ''], ['https://diariooficial.recife.pe.gov.br/', 'Abrir o Diário ↗']];
 
 /* =========================================================
    Q2 · Inspiração: alterna citação e dica (produtividade → tecnologia → saúde);
@@ -685,6 +685,49 @@ function mostrarInspiracao(avancar = true) {
       <p>${esc(d.d)}</p>
       ${d.f ? `<span class="fonte">${esc(d.f)}</span>` : ''}`;
   }
+}
+
+/* =========================================================
+   Aviso de chuva no deslocamento (ida 7h–9h, volta 17h–18h, dias úteis)
+   ========================================================= */
+function avisoChuva() {
+  const el = $('#chuva'); if (!el || !tempoDia?.hourly) return;
+  const h = tempoDia.hourly, agora = new Date();
+  const janela = (dia, de, ate) => {           // maior chance de chuva e total de chuva na janela
+    const k = chaveDia(dia); let prob = 0, mm = 0;
+    h.time.forEach((t, i) => { const hr = +t.slice(11, 13); if (t.startsWith(k) && hr >= de && hr < ate) { prob = Math.max(prob, h.precipitation_probability?.[i] ?? 0); mm += h.precipitation?.[i] ?? 0; } });
+    return { prob, mm };
+  };
+  const util = d => d.getDay() !== 0 && d.getDay() !== 6;
+  const amanha = new Date(agora); amanha.setDate(agora.getDate() + 1);
+  const cands = [];
+  if (util(agora) && agora.getHours() < 9) cands.push(['na ida', '7h–9h', janela(agora, 7, 9)]);
+  if (util(agora) && agora.getHours() < 18) cands.push(['na volta', '17h–18h', janela(agora, 17, 18)]);
+  if (agora.getHours() >= 18 && util(amanha)) cands.push(['na ida amanhã', '7h–9h', janela(amanha, 7, 9)]);
+  const c = cands.find(([, , j]) => j.prob >= 50 || j.mm >= 0.5);
+  el.hidden = !c;
+  if (c) { el.textContent = `🌧️ Chuva ${c[0]} (${c[1]})${c[2].prob ? ` · ${c[2].prob}%` : ''}`; el.title = `Previsão para ${c[1]}: chance de ${c[2].prob}%, cerca de ${c[2].mm.toFixed(1).replace('.', ',')} mm. Leve o guarda-chuva.`; }
+}
+setInterval(avisoChuva, 10 * 60e3);
+
+/* =========================================================
+   Q2 · Diário Oficial do Recife (a busca oficial tem verificação anti-robô,
+   então o card abre a busca já preenchida para você conferir)
+   ========================================================= */
+const DO_TERMOS = ['SEINFRA', 'UNIKA', 'CS Brasil'];
+const DO_SITE = 'https://diariooficial.recife.pe.gov.br';
+function renderDiario() {
+  const el = $('#dom'); if (!el) return;
+  const hoje = new Date(), ini = new Date(); ini.setDate(hoje.getDate() - 7);
+  const util = hoje.getDay() !== 0 && hoje.getDay() !== 6;
+  const busca = t => `${DO_SITE}/busca?termo=${encodeURIComponent(t)}&modo=frase&inicio=${chaveDia(ini)}&fim=${chaveDia(hoje)}`;
+  el.innerHTML = `
+    <span class="tipo">📜 Diário Oficial do Recife</span>
+    <h3>${util ? 'Edição de hoje' : 'Fim de semana'} · ${hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
+    <a class="botao prim" href="${DO_SITE}/dia/${chaveDia(hoje)}" target="_blank" rel="noopener">Abrir a edição do dia ↗</a>
+    <div class="dom-rot">Buscar nos últimos 7 dias</div>
+    <div class="dom-termos">${DO_TERMOS.map(t => `<a class="botao" href="${busca(t)}" target="_blank" rel="noopener">🔎 ${esc(t)}</a>`).join('')}</div>
+    <p class="fraco">A busca abre no site oficial, que pode pedir uma confirmação de que você não é um robô.</p>`;
 }
 
 /* =========================================================
@@ -958,6 +1001,8 @@ async function carregarPodcastDia() {
 /* =========================================================
    Quadrante grande · Homilia
    ========================================================= */
+const MISTERIOS = {"gozosos": {"nome": "Mistérios Gozosos", "t": ["A anunciação do Anjo Gabriel a Maria", "A visita de Maria a sua prima Isabel", "O nascimento de Jesus em Belém", "A apresentação de Jesus no Templo", "A perda e o encontro de Jesus no Templo"]}, "luminosos": {"nome": "Mistérios Luminosos", "t": ["O batismo de Jesus no rio Jordão", "A autorrevelação de Jesus nas bodas de Caná", "O anúncio do Reino de Deus e o convite à conversão", "A transfiguração de Jesus no monte Tabor", "A instituição da Eucaristia"]}, "dolorosos": {"nome": "Mistérios Dolorosos", "t": ["A agonia de Jesus no Horto das Oliveiras", "A flagelação de Jesus", "A coroação de espinhos", "Jesus carrega a cruz até o Calvário", "A crucifixão e morte de Jesus"]}, "gloriosos": {"nome": "Mistérios Gloriosos", "t": ["A ressurreição de Jesus", "A ascensão de Jesus ao céu", "A vinda do Espírito Santo sobre Maria e os Apóstolos", "A assunção de Maria ao céu", "A coroação de Maria como Rainha do céu e da terra"]}};
+const TERCO_DIA = ['gloriosos', 'gozosos', 'dolorosos', 'gloriosos', 'luminosos', 'dolorosos', 'gozosos'];   // domingo a sábado, como na página do Terço
 const COR_LIT = { roxo: '#9b59d0', verde: '#2ecc71', branco: '#f4f1e8', vermelho: '#e74c3c', rosa: '#ff8fb8', preto: '#555', dourado: '#f1c40f' };
 async function carregarHomilia() {
   if (Som.ativa === 'homilia') return;          // não recarrega no meio da reprodução
@@ -975,6 +1020,7 @@ async function carregarHomilia() {
       <div class="duas">
         ${(h.dsi || []).length ? `<div class="bloco"><em>À luz da Doutrina Social</em><p data-fit>${esc(h.dsi.join(' '))}</p></div>` : ''}
         ${h.viver ? `<div class="bloco"><em>Para viver hoje</em><p data-fit>${esc(h.viver)}</p></div>` : ''}
+        ${(() => { const m = MISTERIOS[TERCO_DIA[new Date().getDay()]]; return `<a class="bloco terco" href="${HOMILIA}terco/" target="_blank" rel="noopener"><em>📿 Terço de hoje</em><b>${esc(m.nome)}</b><ol>${m.t.map(x => `<li>${esc(x)}</li>`).join('')}</ol><span class="link-ext">Rezar o terço ↗</span></a>`; })()}
       </div>
     </div>`;
     if (h.audio) criarPlayer($('#hom-player'), { id: 'homilia', src: HOMILIA + h.audio, titulo: 'Homilia · ' + (h.celebracao || 'Liturgia do dia'), artista: `${h.data_extenso || ''}${h.audio_duracao ? ' · ' + h.audio_duracao : ''}`, duracao: h.audio_duracao, capaUrl: HOMILIA + 'icon-512.png' });
@@ -1007,6 +1053,7 @@ const q2 = new Giro($('#q2'), i => {
   $('#q2-link').href = Q2_LINKS[i][0]; $('#q2-link').textContent = Q2_LINKS[i][1];
   if (i === 1 && ultimoResumo) renderResumo(ultimoResumo);
   if (i === 2) mostrarInspiracao();
+  if (i === 3) renderDiario();
   $('#q2-link').hidden = !Q2_LINKS[i][0];
   requestAnimationFrame(() => encaixar($('#q2')));
 });
@@ -1023,7 +1070,7 @@ relogio(); setInterval(relogio, 1000);
 ajustarPodcasts();
 renderCal(); renderLuz();
 carregarTempo();
-carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
+carregarAgenda(); carregarResumo(); carregarInspiracao(); renderDiario(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
 
 let diaAtual = chaveDia(new Date());
 setInterval(() => {
@@ -1062,7 +1109,7 @@ const Acordado = {
     b.hidden = !('wakeLock' in navigator);
     const ativo = !!this.trava;
     b.classList.toggle('on', ativo); b.classList.toggle('off', !ativo);
-    b.textContent = ativo ? '☀ Tela ligada' : (this.querido ? '☀ Tela ligada (toque para ativar)' : '☾ Tela pode apagar');
+    b.textContent = ativo ? '☀ Tela ligada' : (this.querido ? '☀ Manter tela ligada' : '☾ Tela pode apagar');
   },
 };
 $('#acordado').onclick = async () => {

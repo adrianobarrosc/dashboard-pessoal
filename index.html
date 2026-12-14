@@ -25,7 +25,17 @@
     <h1>Meu Dashboard</h1>
     <div class="sub" id="saudacao">&nbsp;</div>
   </div>
+  <nav class="atalhos" aria-label="Meus apps">
+    <a href="https://adrianobarrosc.github.io/Sessao/" target="_blank" rel="noopener" title="Sessão"><span>🎬</span><i>Sessão</i></a>
+    <a href="https://adrianobarrosc.github.io/Noticias/" target="_blank" rel="noopener" title="Notícias"><span>📰</span><i>Notícias</i></a>
+    <a href="https://adrianobarrosc.github.io/Homilia/" target="_blank" rel="noopener" title="Homilia"><span>✝️</span><i>Homilia</i></a>
+    <a href="https://adrianobarrosc.github.io/Homilia/terco/" target="_blank" rel="noopener" title="Terço"><span>📿</span><i>Terço</i></a>
+    <a href="https://adrianobarrosc.github.io/Protocolos/" target="_blank" rel="noopener" title="Protocolos"><span>☀️</span><i>Protocolos</i></a>
+    <a href="https://adrianobarrosc.github.io/Restaurantes/" target="_blank" rel="noopener" title="Onde comer no Recife"><span>🍽️</span><i>Onde comer</i></a>
+    <a href="https://adrianobarrosc.github.io/consulta-precos/" target="_blank" rel="noopener" title="Consulta de Preços Públicos"><span>🧾</span><i>Preços</i></a>
+  </nav>
   <div class="dir">
+    <span class="chuva" id="chuva" hidden></span>
     <button class="botao" id="acordado" hidden title="Impede que a tela apague enquanto o dashboard estiver aberto">☀ Tela ligada</button>
     <button class="botao" id="instalar" hidden>⬇ Instalar app</button>
     <div class="relogio" id="relogio">--:--</div>
@@ -57,6 +67,7 @@
         <button data-i="0" class="on">Agenda<span class="prog"><i></i></span></button>
         <button data-i="1">Resumo do dia<span class="prog"><i></i></span></button>
         <button data-i="2">Inspiração<span class="prog"><i></i></span></button>
+        <button data-i="3">Diário Oficial<span class="prog"><i></i></span></button>
       </div>
       <a class="link-ext" id="q2-link" href="https://calendar.google.com/calendar/r/day" target="_blank" rel="noopener">Abrir agenda ↗</a>
     </div>
@@ -64,6 +75,7 @@
       <div class="slide on" data-dur="30000"><div class="agenda" id="agenda"><div class="carregando">Carregando a agenda…</div></div></div>
       <div class="slide" data-dur="30000"><div class="resumo" id="resumo"><div class="carregando">Carregando o resumo…</div></div></div>
       <div class="slide" data-dur="20000"><div class="insp" id="insp"><div class="carregando">…</div></div></div>
+      <div class="slide" data-dur="20000"><div class="dom" id="dom"></div></div>
     </div>
   </section>
 

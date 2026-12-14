@@ -304,8 +304,7 @@ body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;ba
   .grade>#qd{min-height:860px}
 }
 @media (max-width:520px){
-  .topo{flex-wrap:wrap}
-  .topo .dir{gap:8px}
+    .topo .dir{gap:8px}
   #instalar{padding:7px 11px;font-size:12.5px}
   .card{padding:16px 16px 14px}
   .abas button{padding:6px 9px;font-size:12px}
@@ -516,3 +515,49 @@ html.oculto .fundo i{animation-play-state:paused}
 .luz-prox b{color:var(--txt2);font-weight:600}
 @media (max-width:520px){ .luz{grid-template-columns:1fr;gap:8px} .luz-sol svg{max-width:170px} }
 .luz-fonte{font-size:10.5px;color:var(--txt3);opacity:.8}
+
+/* atalhos para os meus apps */
+.atalhos{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.atalhos a{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;text-decoration:none;color:var(--txt2);font-size:12.5px;font-weight:600;transition:background .2s,color .2s}
+.atalhos a:hover{background:rgba(255,255,255,.14);color:var(--txt)}
+.atalhos a span{font-size:15px;line-height:1}
+.atalhos a i{font-style:normal}
+@media (max-width:860px){ .atalhos{order:3;width:100%;justify-content:space-between} }
+
+/* aviso de chuva no deslocamento */
+.chuva{display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--realce) 22%,transparent);color:var(--txt);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--realce) 40%,transparent)}
+.chuva[hidden]{display:none}
+@media (max-width:860px){ .chuva{font-size:11.5px;padding:6px 10px} }
+
+/* Q2 · Diário Oficial */
+.dom{height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0;overflow:hidden}
+.dom>*{flex:none}
+.dom .tipo{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dourado)}
+.dom h3{margin:0;font:700 clamp(17px,1.7vw,22px)/1.25 "Inter",system-ui}
+.dom .botao.prim{align-self:flex-start}
+.dom-rot{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);margin-top:4px}
+.dom-termos{display:flex;flex-wrap:wrap;gap:6px}
+.dom p{margin:0;font-size:12px}
+
+/* Homilia · terço do dia */
+.hom .duas{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}
+.bloco.terco{text-decoration:none;color:inherit;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06)}
+.bloco.terco b{font-size:14.5px}
+.bloco.terco ol{margin:2px 0 0;padding-left:18px;font-size:12.5px;line-height:1.45;color:var(--txt2)}
+@container qd (max-width:760px){ .hom .duas{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .bloco.terco{grid-column:1/-1} }
+@container qd (max-width:560px){ .hom .duas{grid-template-columns:1fr} }
+
+/* cabeçalho numa linha só no computador */
+.topo{flex-wrap:nowrap}
+.topo>div:first-child{flex:none}
+.atalhos{flex:0 1 auto;min-width:0;overflow:hidden}
+.topo .dir{flex:none}
+@media (max-width:1700px){ .atalhos a i{display:none} .atalhos a{padding:6px 8px} }
+@media (max-width:1100px) and (min-width:861px){ .topo .sub{display:none} }
+@media (max-width:860px){
+  .topo{flex-wrap:wrap}
+  .topo .dir{flex-wrap:wrap;justify-content:flex-end}
+  .chuva{order:-1;width:100%;justify-content:center}
+}
+/* terço: em espaço menor, só o nome do mistério */
+@container qd (max-width:760px){ .bloco.terco ol{display:none} .bloco.terco{flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap} }
