@@ -988,7 +988,6 @@ function criarPlayer(el, { id, src, titulo, artista, duracao, capaUrl }) {
 
 /* ---------- Spotify (podcasts da página Notícias) ---------- */
 const SHOWS = [
-  { id: 'spot-g1', uri: 'spotify:show:7fzhxpt0RgWaLFYydsv2b4', nome: 'Resumão Diário — G1' },
   { id: 'spot-band', uri: 'spotify:show:4Z5CoK9UJq3ykgLbcBTQwP', nome: '123 Segundos — BandNews' },
 ];
 let spotifyPronto = false;
