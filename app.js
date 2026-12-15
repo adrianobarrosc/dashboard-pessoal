@@ -1052,7 +1052,7 @@ async function carregarFeeds() {
     } catch (e) { $('#not-giro').innerHTML = `<div class="carregando erro">Não foi possível ler as notícias (${esc(e.message)}).</div>`; return; }
   }
   nt.pastas = pastas.filter(p => p.itens?.length);
-  nt.itens = nt.pastas.flatMap((p, pi) => p.itens.slice(0, 3).map(x => ({ ...x, pasta: p.nome, pi })));
+  nt.itens = nt.pastas.flatMap((p, pi) => p.itens.slice(0, 3).map(x => ({ ...x, titulo: desentidade(x.titulo), resumo: desentidade(x.resumo), pasta: p.nome, pi })));
   $('#not-atual').textContent = origem;
   // o sub-quadrante de Notícias dura o tempo de passar todas as notícias (10 s cada)
   $('#s-not').dataset.dur = Math.max(30000, nt.itens.length * NT_DUR);
@@ -1066,8 +1066,22 @@ async function carregarFeeds() {
       </div>
       ${x.imagem ? `<div class="foto" style="background-image:url('${esc(x.imagem).replace(/'/g, '%27')}')"></div>` : ''}
     </a>`).join('');
+  // imagem que não carrega (link quebrado, bloqueio do site): a notícia ocupa o card inteiro
+  [...$('#not-giro').children].forEach((el, k) => {
+    const src = nt.itens[k].imagem; if (!src) return;
+    const im = new Image();
+    im.onerror = () => { el.querySelector('.foto')?.remove(); el.classList.remove('img'); encaixar(el); };
+    im.src = src;
+  });
   encaixar($('#not-giro'));
   mostrarNoticia(qd?.i === 0 ? Math.min(nt.i, nt.itens.length - 1) : 0, qd?.i !== 0);
+}
+// desfaz entidades HTML que escaparam dos feeds (ex.: &aacute;)
+function desentidade(t) {
+  if (!t || !/&(#x?[0-9a-f]+|[a-z]+);/i.test(t)) return t;
+  const ta = document.createElement('textarea');
+  for (let i = 0; i < 3 && /&(#x?[0-9a-f]+|[a-z]+);/i.test(t); i++) { ta.innerHTML = t; if (ta.value === t) break; t = ta.value; }
+  return t;
 }
 function mostrarNoticia(i, semTimer) {
   const n = nt.itens.length; if (!n) return;

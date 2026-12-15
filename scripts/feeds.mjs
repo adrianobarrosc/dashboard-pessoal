@@ -8,9 +8,22 @@ const POR_PASTA = 3;
 const xml = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@', textNodeName: '#t', removeNSPrefix: false });
 const lista = v => v == null ? [] : Array.isArray(v) ? v : [v];
 const texto = v => v == null ? '' : typeof v === 'object' ? (v['#t'] ?? v['#text'] ?? '') + '' : v + '';
-const limpar = h => texto(h).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')
-  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim();
+// entidades HTML nomeadas mais comuns em português (os feeds às vezes vêm com o HTML escapado duas vezes)
+const ENT = { nbsp: ' ', amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', ldquo: '“', rdquo: '”', lsquo: '‘', rsquo: '’', laquo: '«', raquo: '»',
+  ndash: '–', mdash: '—', hellip: '…', bull: '•', middot: '·', ordm: 'º', ordf: 'ª', deg: '°', euro: '€', copy: '©', reg: '®', trade: '™',
+  aacute: 'á', Aacute: 'Á', agrave: 'à', Agrave: 'À', acirc: 'â', Acirc: 'Â', atilde: 'ã', Atilde: 'Ã', auml: 'ä',
+  eacute: 'é', Eacute: 'É', egrave: 'è', ecirc: 'ê', Ecirc: 'Ê', iacute: 'í', Iacute: 'Í', icirc: 'î',
+  oacute: 'ó', Oacute: 'Ó', ocirc: 'ô', Ocirc: 'Ô', otilde: 'õ', Otilde: 'Õ', ouml: 'ö',
+  uacute: 'ú', Uacute: 'Ú', ucirc: 'û', uuml: 'ü', Uuml: 'Ü', ccedil: 'ç', Ccedil: 'Ç', ntilde: 'ñ', Ntilde: 'Ñ' };
+const entidades = t => {
+  for (let i = 0; i < 3 && /&(#x?[0-9a-f]+|[a-z]+);/i.test(t); i++)
+    t = t.replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+         .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+         .replace(/&([a-z]+);/gi, (m, n) => ENT[n] ?? m);
+  return t;
+};
+const limpar = h => entidades(entidades(texto(h)).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' '))
+  .replace(/\s+/g, ' ').trim();
 const corta = (t, n) => t.length > n ? t.slice(0, n).replace(/\s+\S*$/, '') + '…' : t;
 function imagemDe(it) {
   const m = lista(it['media:content']).concat(lista(it['media:thumbnail'])).concat(lista(it['media:group']?.['media:content']));
