@@ -649,7 +649,7 @@ function compactarResumo(el) {
   if (!aviso.textContent) aviso.remove();
 }
 const INSP_URL = 'https://adrianobarrosc.github.io/Inspiracao/';
-const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗'], [INSP_URL, 'Abrir Inspiração ↗']];
+const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗'], [INSP_URL, 'Abrir Inspiração ↗'], ['', '']];
 
 /* =========================================================
    Q2 · Inspiração: alterna citação e dica (produtividade → tecnologia → saúde);
@@ -741,6 +741,7 @@ async function carregarSessao() {
   try {
     const d = await pegarJSON(SESSAO + 'data.json', false);
     const todos = Object.entries(d.sources || {}).flatMap(([k, s]) => (s.items || []).map(it => ({ ...it, media: it.media || k })));
+    novSessao(todos);
     // por tipo: metade recém-adicionados e metade indicações aleatórias; cota ímpar = toda aleatória
     // (se faltar título com data de entrada, completa com aleatórios)
     // novidade vale por 24 h: o que entrou na Sessão nas últimas 24 h aparece como recém-adicionado;
@@ -1149,6 +1150,105 @@ function ajustarPodcasts() {
 }
 addEventListener('resize', () => setTimeout(ajustarPodcasts, 160));
 
+
+/* =========================================================
+   Novidades das minhas páginas (Sessão, Notícias, Homilia, Inspiração, Dados & Esportes)
+   Cada página publica um JSON; quando algo novo sai, aparece na aba "Novidades" do Q2,
+   ganha um ponto no atalho do topo e o Q2 pula para essa aba uma vez.
+   ========================================================= */
+const TIPO_SESSAO = { filmes: 'filme', streaming: 'série', leitura: 'livro', games: 'jogo' };
+const NOV = [
+  { id: 'noticias', nome: 'Notícias', ico: '📰', url: NOTICIAS, dados: NOTICIAS + 'data/hoje.json', fresco: true,
+    ler: d => ({ quando: d.gerado_em, titulo: d.manchete?.titulo, sub: `Resumo das newsletters · ${d.total_emails ?? ''} e-mails`.replace(' ·  e-mails', ''), audio: d.audio_duracao }) },
+  { id: 'homilia', nome: 'Homilia', ico: '✝️', url: HOMILIA, dados: HOMILIA + 'data/hoje.json', fresco: true,
+    ler: d => ({ quando: d.gerado_em, titulo: d.celebracao, sub: [d.tempo, d.cor && 'cor ' + d.cor].filter(Boolean).join(' · '), audio: d.audio_duracao }) },
+  { id: 'inspiracao', nome: 'Inspiração', ico: '🌿', url: INSP_URL, dados: INSP_URL + 'data/hoje.json', fresco: true,
+    ler: d => ({ quando: d.gerado_em, titulo: d.titulo, sub: [d.turno === 'tarde' ? 'Pausa da tarde' : 'Pausa da manhã', d.tema].filter(Boolean).join(' · '), audio: d.audio_duracao }) },
+  { id: 'dados', nome: 'Dados & Esportes', ico: '📊', url: PAGES + '/dados-esportes/', dados: PAGES + '/dados-esportes/data/latest.json', fresco: false,
+    ler: d => {
+      const novas = (d.materias || []).filter(m => m.nova);
+      const m = novas[0] || d.materias?.[0];
+      return { quando: d.gerado_em, titulo: d.topico?.titulo || m?.texto?.titulo,
+        sub: [m?.kicker, novas.length ? `${novas.length} ${novas.length === 1 ? 'matéria nova' : 'matérias novas'}` : ''].filter(Boolean).join(' · '),
+        audio: d.audio_duracao || d.audio?.duracao };
+    } },
+  { id: 'sessao', nome: 'Sessão', ico: '🎬', url: SESSAO },   // preenchida por carregarSessao()
+];
+const novEstado = {};          // id → {quando, titulo, sub, audio}
+let novVisto = {};             // id → ISO da última novidade já vista (clicada)
+try { novVisto = JSON.parse(localStorage.getItem('dash-nov-visto') || '{}'); } catch {}
+const novConhecido = {};       // id → ISO já mostrado nesta sessão (para detectar chegada)
+let novPrimeira = true;
+const NOV_JANELA = 24 * 3600e3;
+
+function novEhNova(id) {
+  const e = novEstado[id]; if (!e?.quando) return false;
+  const t = Date.parse(e.quando);
+  if (!(Date.now() - t < NOV_JANELA)) return false;
+  return !novVisto[id] || t > Date.parse(novVisto[id]);
+}
+function novMarcarVisto(id) {
+  const e = novEstado[id]; if (!e?.quando) return;
+  novVisto[id] = e.quando;
+  try { localStorage.setItem('dash-nov-visto', JSON.stringify(novVisto)); } catch {}
+  renderNovidades();
+}
+function novSessao(todos) {
+  const ult = todos.filter(it => it.addedAt).sort((a, b) => b.addedAt.localeCompare(a.addedAt))[0];
+  if (!ult) return;
+  const n24 = todos.filter(it => it.addedAt && Date.now() - Date.parse(it.addedAt) < NOV_JANELA).length;
+  novEstado.sessao = { quando: ult.addedAt, titulo: ult.title,
+    sub: [`Entrou ${TIPO_SESSAO[ult.media] ? 'um ' + TIPO_SESSAO[ult.media] : 'um título'}`.replace('um série', 'uma série'), n24 > 1 ? `${n24} títulos novos em 24 h` : ''].filter(Boolean).join(' · ') };
+  novChegou();
+}
+async function carregarNovidades() {
+  await Promise.all(NOV.filter(p => p.dados).map(async p => {
+    try { const d = await pegarJSON(p.dados, p.fresco); const e = p.ler(d); if (e?.titulo) novEstado[p.id] = e; } catch {}
+  }));
+  novChegou();
+}
+function novChegou() {
+  let chegou = false;
+  for (const p of NOV) {
+    const e = novEstado[p.id]; if (!e?.quando) continue;
+    if (!novPrimeira && novConhecido[p.id] !== e.quando && novEhNova(p.id)) chegou = true;
+    novConhecido[p.id] = e.quando;
+  }
+  novPrimeira = false;
+  renderNovidades();
+  // algo novo acabou de sair: o Q2 mostra a aba Novidades (sem atropelar áudio tocando)
+  if (chegou && !Som.ativa && q2 && q2.i !== 3) q2.ir(3);
+}
+function renderNovidades() {
+  const lista = NOV.filter(p => novEstado[p.id]?.titulo)
+    .sort((a, b) => Date.parse(novEstado[b.id].quando) - Date.parse(novEstado[a.id].quando));
+  const nNovas = NOV.filter(p => novEhNova(p.id)).length;
+  $('#nov-cont').hidden = !nNovas; $('#nov-cont').textContent = nNovas;
+  document.querySelectorAll('.atalhos a[data-nov]').forEach(a => a.classList.toggle('novo', novEhNova(a.dataset.nov)));
+  if (!lista.length) { $('#nov').innerHTML = '<div class="carregando">Nenhuma novidade das suas páginas ainda.</div>'; return; }
+  $('#nov').innerHTML = lista.map(p => {
+    const e = novEstado[p.id], nova = novEhNova(p.id);
+    return `<a class="nov-it${nova ? ' nova' : ''}" data-nov="${p.id}" href="${p.url}" target="_blank" rel="noopener">
+      <span class="ico">${p.ico}</span>
+      <span class="tx"><small><b>${esc(p.nome)}</b> · ${esc(quando(e.quando))}${nova ? ' <em>novo</em>' : ''}</small>
+        <strong>${esc(e.titulo)}</strong>
+        ${e.sub || e.audio ? `<span class="sub">${esc(e.sub || '')}${e.audio ? `${e.sub ? ' · ' : ''}🎧 ${esc(e.audio)}` : ''}</span>` : ''}</span></a>`;
+  }).join('');
+  ajustarNov();
+}
+// encaixa a lista no card: primeiro tira a linha de detalhe, depois deixa o título em uma linha
+function ajustarNov() {
+  const el = $('#nov'); el.classList.remove('compacto', 'mini');
+  if (!el.offsetParent) return;
+  if (el.scrollHeight > el.clientHeight + 2) el.classList.add('compacto');
+  if (el.scrollHeight > el.clientHeight + 2) el.classList.add('mini');
+}
+addEventListener('resize', () => setTimeout(ajustarNov, 160));
+// clicar no atalho ou no item marca a novidade como vista
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a[data-nov]'); if (a) novMarcarVisto(a.dataset.nov);
+});
+
 /* =========================================================
    Início
    ========================================================= */
@@ -1160,6 +1260,7 @@ const q2 = new Giro($('#q2'), i => {
   $('#q2-link').href = Q2_LINKS[i][0]; $('#q2-link').textContent = Q2_LINKS[i][1];
   if (i === 1 && ultimoResumo) renderResumo(ultimoResumo);
   if (i === 2) mostrarInspiracao();
+  if (i === 3) requestAnimationFrame(ajustarNov);
   $('#q2-link').hidden = !Q2_LINKS[i][0];
   requestAnimationFrame(() => encaixar($('#q2')));
 });
@@ -1177,7 +1278,7 @@ relogio(); setInterval(relogio, 1000);
 ajustarPodcasts();
 renderCal(); renderLuz();
 carregarTempo();
-carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarVideos(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify();
+carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarVideos(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify(); carregarNovidades();
 
 let diaAtual = chaveDia(new Date());
 setInterval(() => {
@@ -1188,9 +1289,10 @@ setInterval(() => {
 setInterval(carregarTempo, 20 * 60e3);
 setInterval(carregarAgenda, 10 * 60e3);
 setInterval(carregarResumo, 15 * 60e3);
-setInterval(carregarSessao, 60 * 60e3);
 setInterval(carregarVideos, 60 * 60e3);
 setInterval(carregarFeeds, 5 * 60e3);
+setInterval(carregarNovidades, 5 * 60e3);
+setInterval(carregarSessao, 15 * 60e3);
 setInterval(() => { if (!Som.ativa) { carregarPodcastDia(); carregarHomilia(); } }, 30 * 60e3);
 
 /* ---------- leveza: pausa a animação do fundo quando a página não está visível ---------- */
