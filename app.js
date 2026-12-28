@@ -889,39 +889,23 @@ function criarPlayer(el, { id, src, titulo, artista, duracao, capaUrl }) {
   return a;
 }
 
-/* ---------- Spotify (podcasts da página Notícias) ---------- */
-const SHOWS = [
-  { id: 'spot-band', uri: 'spotify:show:4Z5CoK9UJq3ykgLbcBTQwP', nome: '123 Segundos — BandNews' },
-];
-let spotifyPronto = false;
-document.querySelectorAll('.spot-abas button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.spot-abas button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.spots .spot').forEach(x => x.classList.toggle('on', x.id === b.dataset.s));
-});
-window.onSpotifyIframeApiReady = api => {
-  spotifyPronto = true;
-  for (const s of SHOWS) {
-    const alvo = document.createElement('div'); $('#' + s.id).appendChild(alvo);
-    api.createController(alvo, { uri: s.uri, width: '100%', height: 152 }, ctl => {
-      Som.registrar(s.id, () => ctl.pause());
-      let tocando = false;
-      ctl.addListener('playback_update', e => {
-        const { isPaused, position, duration } = e.data || {};
-        const noFim = duration > 0 && position >= duration - 1500;
-        if (!isPaused && !noFim && !tocando) { tocando = true; Som.tocou(s.id); document.querySelector(`.spot-abas [data-s="${s.id}"]`)?.click(); }
-        else if (tocando && (isPaused || noFim)) { tocando = false; noFim ? Som.terminou(s.id) : Som.pausou(s.id); }
-      });
-    });
+/* ---------- podcast de notícias (podcasts.json: 123 Segundos; na falta dele, Resumão Diário do g1) ---------- */
+let podNoticias = null;
+async function carregarPodcastNoticias() {
+  const el = $('#pod-not');
+  try {
+    const p = await pegarJSON('data/podcast.json');
+    if (p.audio === podNoticias || Som.ativa === 'pod-not') return;   // não troca o episódio no meio da reprodução
+    const d = new Date(p.data);
+    Som.fontes.delete('pod-not');
+    criarPlayer(el, { id: 'pod-not', src: p.audio, titulo: p.titulo, capaUrl: p.capa, duracao: p.duracao ? fmtSeg(p.duracao) : '',
+      artista: `${p.nome} · ${d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} ${hhmm(d)}` });
+    podNoticias = p.audio;
+    el.querySelector('.pt').title = p.titulo;
+    if (p.spotify) el.querySelector('.ta').insertAdjacentHTML('afterend', `<a href="${esc(p.spotify)}" target="_blank" rel="noopener">Spotify ↗</a>`);
+  } catch {
+    if (!podNoticias) el.innerHTML = '<div class="player"><p class="muted" style="margin:0">Podcast de notícias indisponível agora.</p></div>';
   }
-};
-function carregarSpotify() {
-  const sc = document.createElement('script');
-  sc.src = 'https://open.spotify.com/embed/iframe-api/v1'; sc.async = true;
-  document.head.appendChild(sc);
-  setTimeout(() => {   // reserva: player simples, sem controle de pausa/fim
-    if (spotifyPronto) return;
-    for (const s of SHOWS) $('#' + s.id).innerHTML = `<iframe title="${esc(s.nome)}" height="152" src="https://open.spotify.com/embed/show/${s.uri.split(':').pop()}" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
-  }, 10000);
 }
 
 /* =========================================================
@@ -1040,18 +1024,6 @@ async function carregarHomilia() {
     el.innerHTML = `<div class="carregando erro">Não foi possível ler a Homilia (${esc(e.message)}).</div>`;
   }
 }
-
-// Players de podcast crescem para ocupar os 40% do sub-quadrante de Notícias (152 a 352 px)
-function ajustarPodcasts() {
-  const area = document.querySelector('.pod-area'); if (!area) return;
-  const abas = document.querySelector('.spot-abas');
-  const extra = abas && getComputedStyle(abas).display !== 'none' ? abas.offsetHeight + 8 : 0;
-  const livre = area.clientHeight - 12 - extra;
-  const h = Math.max(152, Math.min(352, livre));
-  document.documentElement.style.setProperty('--pod-h', h + 'px');
-}
-addEventListener('resize', () => setTimeout(ajustarPodcasts, 160));
-
 
 /* =========================================================
    Novidades das minhas páginas (Sessão, Notícias, Homilia, Inspiração, Dados & Esportes)
@@ -1172,10 +1144,9 @@ const qd = new Giro($('#qd'), i => {
 });
 
 relogio(); setInterval(relogio, 1000);
-ajustarPodcasts();
 renderCal(); renderLuz();
 carregarTempo();
-carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify(); carregarNovidades();
+carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarPodcastNoticias(); carregarNovidades();
 
 let diaAtual = chaveDia(new Date());
 setInterval(() => {
@@ -1187,6 +1158,7 @@ setInterval(carregarTempo, 20 * 60e3);
 setInterval(carregarAgenda, 10 * 60e3);
 setInterval(carregarResumo, 15 * 60e3);
 setInterval(carregarFeeds, 5 * 60e3);
+setInterval(carregarPodcastNoticias, 10 * 60e3);
 setInterval(carregarNovidades, 5 * 60e3);
 setInterval(carregarSessao, 15 * 60e3);
 setInterval(() => { if (!Som.ativa) { carregarPodcastDia(); carregarHomilia(); } }, 30 * 60e3);

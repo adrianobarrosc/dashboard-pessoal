@@ -1,0 +1,17 @@
+{
+  "dias_sem_episodio": 7,
+  "podcasts": [
+    {
+      "nome": "123 Segundos",
+      "autor": "BandNews FM",
+      "feed": "https://www.spreaker.com/show/4847641/episodes/feed",
+      "spotify": "https://open.spotify.com/show/4Z5CoK9UJq3ykgLbcBTQwP"
+    },
+    {
+      "nome": "Resumão Diário",
+      "autor": "g1",
+      "feed": "https://www.omnycontent.com/d/playlist/651a251e-06e1-47e0-9336-ac5a00f41628/c0352a05-8e56-4596-a160-acf0015b7bf1/272b5be8-893c-493b-954e-acf0015b7d07/podcast.rss",
+      "spotify": "https://open.spotify.com/show/7fzhxpt0RgWaLFYydsv2b4"
+    }
+  ]
+}

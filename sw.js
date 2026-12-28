@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if (url.pathname.endsWith('.mp3')) return;                       // áudio fica com o navegador
-  if (!GUARDAR.some(r => r.test(req.url))) return;                 // speedtest, IP, Spotify: sempre ao vivo
+  if (!GUARDAR.some(r => r.test(req.url))) return;                 // outros sites: sempre ao vivo
   const chave = url.origin + url.pathname + url.search.replace(/[?&](v|x|nocache)=[^&]*/g, '');
   const proprio = url.origin === location.origin;
   e.respondWith(

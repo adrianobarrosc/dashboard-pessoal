@@ -10,13 +10,15 @@ Painel pessoal instalável (PWA) com dois grandes blocos em vidro líquido.
 | Esquerda | **Tempo** | 2 min | Open-Meteo, BigDataCloud |
 | Esquerda | **Agenda e resumo do dia** | 1 min | Google Agenda (iCal) e resumo do dia, ambos cifrados |
 | Esquerda | **Luz e protocolos** | 30 s | sol do dia (Open-Meteo) e rotina |
-| Direita | **Notícias** e podcasts | 10 s por notícia | `data/feeds.json`, `Noticias/data/hoje.json`, Spotify |
+| Direita | **Notícias** e podcasts | 10 s por notícia | `data/feeds.json`, `Noticias/data/hoje.json`, `podcasts.json` |
 | Direita | **Inspiração** | 30 s | `inspiracao.json`, `Inspiracao/data/hoje.json` |
 | Direita | **Homilia** | 20 s | `Homilia/data/hoje.json` |
 | Direita | **Entretenimento** | 10 s por título | `Sessao/data.json` |
 | Direita | **Novidades** | 30 s | JSON publicado por cada página |
 
 O tempo de cada aba fica em `data-dur` (milissegundos), no `index.html`. Quando um áudio começa a tocar, a alternância do bloco da direita para e só volta quando o áudio termina (há um botão **retomar** para liberar antes). Só um áudio toca por vez.
+
+O podcast de notícias vem dos feeds de `podcasts.json`, em ordem: **123 Segundos** e, se o feed dele falhar ou ficar 7 dias sem episódio, **Resumão Diário** do g1. Quando o primeiro volta, reassume sozinho.
 
 ## Instalar como app
 
