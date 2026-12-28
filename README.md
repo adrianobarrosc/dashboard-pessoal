@@ -1,17 +1,22 @@
 # Meu Dashboard
 
-Painel pessoal instalável (PWA) com quatro quadrantes em vidro líquido.
+Painel pessoal instalável (PWA) com dois grandes blocos em vidro líquido.
 
 **Site:** https://adrianobarrosc.github.io/dashboard-pessoal/
 
-| Quadrante | O que mostra | De onde vem |
-|---|---|---|
-| 1 · superior esquerdo | Alterna **calendário** (dia de hoje marcado, feriados nacionais, de PE e do Recife), **previsão do tempo** da sua localização e **rede** (tipo de conexão, provedor, IP e teste de velocidade) | Open-Meteo, BigDataCloud, ipwho.is, Cloudflare Speed Test |
-| 2 · inferior esquerdo | **Agenda do dia** (e de amanhã, quando o dia acaba) | Google Agenda, pelo endereço secreto iCal |
-| 3 · superior direito | Slides dos **recém-adicionados** na Sessão (últimos 30 dias) | `Sessao/data.json` |
-| 4 · inferior direito | Alterna **principais notícias**, **podcasts** (podcast do dia + Resumão Diário G1 + 123 Segundos BandNews) e **Homilia** com áudio | `Noticias/data/hoje.json`, Spotify, `Homilia/data/hoje.json` |
+| Bloco | Aba | Tempo na tela | De onde vem |
+|---|---|---|---|
+| Esquerda | **Calendário** | 2 min | feriados nacionais, de PE e do Recife; dias com compromisso |
+| Esquerda | **Tempo** | 2 min | Open-Meteo, BigDataCloud |
+| Esquerda | **Agenda e resumo do dia** | 1 min | Google Agenda (iCal) e resumo do dia, ambos cifrados |
+| Esquerda | **Luz e protocolos** | 30 s | sol do dia (Open-Meteo) e rotina |
+| Direita | **Notícias** e podcasts | 10 s por notícia | `data/feeds.json`, `Noticias/data/hoje.json`, Spotify |
+| Direita | **Inspiração** | 30 s | `inspiracao.json`, `Inspiracao/data/hoje.json` |
+| Direita | **Homilia** | 20 s | `Homilia/data/hoje.json` |
+| Direita | **Entretenimento** | 10 s por título | `Sessao/data.json` |
+| Direita | **Novidades** | 30 s | JSON publicado por cada página |
 
-Quando qualquer áudio do quadrante 4 começa a tocar, a alternância desse quadrante para e só volta quando o áudio termina (há um botão **retomar** para liberar antes). Só um áudio toca por vez.
+O tempo de cada aba fica em `data-dur` (milissegundos), no `index.html`. Quando um áudio começa a tocar, a alternância do bloco da direita para e só volta quando o áudio termina (há um botão **retomar** para liberar antes). Só um áudio toca por vez.
 
 ## Instalar como app
 
@@ -20,11 +25,11 @@ Abra o site no Chrome/Edge/Samsung Internet e toque em **⬇ Instalar app**. No 
 ## Configuração (uma vez só)
 
 1. **Pages:** Settings → Pages → *Source*: **GitHub Actions**.
-2. **Agenda** (opcional, mas sem ela o quadrante 2 só mostra estas instruções): Settings → Secrets and variables → Actions → New repository secret:
+2. **Agenda** (opcional, mas sem ela a aba Agenda e resumo só mostra estas instruções): Settings → Secrets and variables → Actions → New repository secret:
    - `AGENDA_ICS` — o *Endereço secreto no formato iCal* de cada agenda, **um por linha**. No Google Agenda (computador): ⚙ Configurações → clique na agenda (à esquerda) → *Integrar agenda* → *Endereço secreto no formato iCal*. Para dar nome e cor: `Pessoal|#7fd4ff|https://calendar.google.com/...basic.ics`. A agenda "Todoist" também pode entrar.
    - `AGENDA_SENHA` — uma senha sua.
 3. Actions → **Publicar dashboard** → **Run workflow**. Depois disso roda sozinho a cada 10 minutos.
-4. Na primeira abertura, o quadrante 2 pede a senha; ela fica só naquele aparelho (botão *bloquear* esquece).
+4. Na primeira abertura, a aba Agenda e resumo pede a senha; ela fica só naquele aparelho (botão *bloquear* esquece).
 
 ### Por que a agenda é cifrada
 
@@ -32,8 +37,6 @@ O repositório e o site são públicos. A automação lê o iCal no GitHub (o en
 
 ## Limites do navegador
 
-- O **nome da rede Wi-Fi (SSID)** não é acessível a páginas web em nenhum navegador. O quadrante mostra o tipo de conexão (Wi-Fi / dados móveis / cabo, quando o navegador informa — Chrome no Android informa; Safari e Chrome no Mac, não), o provedor de internet e o IP público.
-- O teste de velocidade roda sozinho a cada 15 minutos no máximo, só fora dos dados móveis; em dados móveis, só pelo botão.
 - A localização do tempo usa o GPS do aparelho (pede permissão); sem permissão, usa Recife.
 
 ## Arquivos

@@ -54,14 +54,14 @@ body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;ba
 /* ---------- grade dos quadrantes ---------- */
 .grade{
   display:grid;gap:var(--gap);padding:14px clamp(14px,2.4vw,30px) 22px;
-  grid-template-rows:1fr 1fr;
-  grid-template-areas:"q1 qd" "q2 qd";
+  grid-template-rows:minmax(0,1fr);
+  grid-template-areas:"qe qd";
   grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
   height:calc(100dvh - 86px);min-height:640px;
 }
-#q1{grid-area:q1}#q2{grid-area:q2}#qd{grid-area:qd}
+#qe{grid-area:qe}#qd{grid-area:qd}
 @media (max-width:860px){
-  .grade{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"q1" "q2" "qd";height:auto}
+  .grade{grid-template-columns:1fr;grid-template-rows:none;grid-template-areas:"qe" "qd";height:auto}
   .card{min-height:420px}
 }
 
@@ -291,16 +291,10 @@ body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;ba
   .fundo i{animation:none}
   .slide,.not-item{transition:none}
 }
-@media (max-height:760px) and (min-width:861px){
-  .tempo-dados{display:none}
-  .dias{display:none}
-}
-
 /* ---------- celular (vem por último para prevalecer) ---------- */
 .botao{white-space:nowrap}
 @media (max-width:860px){
-  .grade>.card{min-height:430px}
-  .grade>#q2{min-height:360px}
+  .grade>#qe{min-height:760px}
   .grade>#qd{min-height:860px}
 }
 @media (max-width:520px){
@@ -326,14 +320,6 @@ body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;ba
 .viver-rot{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dourado);margin-bottom:-6px}
 .homilia>*{flex:none}
 
-/* telas mais baixas (notebooks): compacta para tudo caber antes dos marcadores */
-@media (max-height:820px) and (min-width:861px){
-  .hom-cab h3{font-size:17px}
-  .cal-g .d{padding:2px 0;font-size:13px}
-  .cal-g .sem{padding-bottom:0}
-  .cal-mes .titulo{margin-bottom:2px}
-  .cal-hoje .dnum{font-size:72px}
-}
 
 /* =========================================================
    Quadrante grande (direita): Notícias · Homilia · Entretenimento
@@ -500,7 +486,6 @@ html.oculto .fundo i{animation-play-state:paused}
 .sem-mosaico i.vivida{background:color-mix(in srgb,var(--realce) 55%,transparent)}
 .sem-mosaico i.agora{background:var(--acento);box-shadow:0 0 6px var(--acento)}
 @media (max-width:520px){ .semanas{width:100%} .sem-mosaico{max-width:none;grid-template-columns:repeat(27,1fr)} }
-@media (max-height:820px) and (min-width:861px){ .cal-hoje .festa{display:none} .semanas{margin-top:6px} }
 
 /* Q1 · luz e protocolos */
 .luz{display:grid;grid-template-columns:minmax(140px,.8fr) minmax(0,1.4fr);gap:20px;height:100%;align-items:center;min-height:0}
@@ -556,22 +541,7 @@ html.oculto .fundo i{animation-play-state:paused}
 /* terço: em espaço menor, só o nome do mistério */
 @container qd (max-width:760px){ .bloco.terco ol{display:none} .bloco.terco{flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap} }
 
-/* Quadrante grande · Vídeos */
-.vid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;height:100%;align-items:center;padding:4px}
-.vid-capa{position:relative;width:100%;aspect-ratio:16/9;max-height:100%;border:0;border-radius:18px;background:#000 center/cover;cursor:pointer;overflow:hidden;box-shadow:0 22px 50px -12px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.18)}
-div.vid-capa,iframe.vid-capa{cursor:default}
-.vid-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#fff;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);transition:transform .2s}
-.vid-capa:hover .vid-play{transform:translate(-50%,-50%) scale(1.08)}
-.vid .info{min-width:0;min-height:0;max-height:100%;display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:hidden}
-.vid .info>*{flex:none}
-.vid .tipo{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dourado)}
-.vid h2{margin:0;font:700 clamp(18px,1.9vw,26px)/1.2 "Inter",system-ui;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.vid .meta{font-size:13px;color:var(--txt2)}
-.vid .sin{margin:0;font-size:13.5px;line-height:1.45;color:var(--txt2)}
-@container qd (max-width:760px){ .vid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px} }
-@container qd (max-width:520px){ .vid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:12px;align-items:start} .vid-capa{max-height:45cqh} }
-
-/* Novidades das minhas páginas (Q2) */
+/* Novidades das minhas páginas */
 .nov{height:100%;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden;padding:2px 0}
 .nov-it{display:flex;gap:12px;align-items:flex-start;padding:9px 12px;border-radius:14px;text-decoration:none;color:var(--txt2);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);min-height:0;flex:none}
 .nov-it:hover{background:rgba(255,255,255,.1)}
@@ -597,3 +567,112 @@ div.vid-capa,iframe.vid-capa{cursor:default}
 .nov.mini .nov-it .tx{gap:0}
 .nov.mini .nov-it strong{font-size:13px}
 .nov.mini .nov-it small{font-size:11px}
+
+/* =========================================================
+   Dois blocos grandes: ajustes para a altura inteira
+   ========================================================= */
+.link-ext[hidden]{display:none}
+.link-ext{white-space:nowrap}
+.cab{min-width:0}
+.abas{min-width:0;overflow-x:auto;scrollbar-width:none;position:relative}
+.abas::-webkit-scrollbar{display:none}
+.abas button{flex:none}
+#qd .cab-dir{flex:none}
+#qd .trava{white-space:nowrap}
+@container qd (max-width:900px){
+  .trava.on{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:4;background:color-mix(in srgb,var(--ok) 22%,var(--base1))}
+  .trava.on+.link-ext{visibility:hidden}
+}
+
+/* calendário: hoje em cima, mês em tamanho grande embaixo */
+#qe .cal{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:18px}
+#qe .cal-hoje{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-content:center;justify-content:stretch;
+  border-right:0;border-bottom:1px solid rgba(255,255,255,.12);padding:0 0 18px}
+#qe .cal-hoje>*{grid-column:1}
+#qe .cal-hoje .dsem{font-size:18px}
+#qe .cal-hoje .dnum{font-size:clamp(72px,14vh,140px)}
+#qe .cal-hoje .dmes{font-size:17px}
+#qe .cal-hoje .festa{font-size:13.5px;margin-top:8px}
+#qe .cal-hoje .semanas{grid-column:2;grid-row:1/span 4;align-self:center;margin:0;gap:9px}
+#qe .sem-txt{font-size:13px}
+#qe .sem-mosaico{max-width:280px;gap:3px}
+#qe .cal-mes .titulo{font-size:18px;margin-bottom:10px}
+#qe .cal-mes .titulo button{width:34px;height:34px}
+#qe .cal-g{grid-template-rows:auto repeat(6,minmax(0,1fr));gap:4px;align-content:stretch}
+#qe .cal-g .sem{font-size:12.5px}
+#qe .cal-g .d{display:grid;grid-template-columns:1fr;gap:0;margin:0 2px;place-items:center;font-size:clamp(15px,2.3vh,21px);padding:0;border-radius:14px}
+#qe .cal-g .d.ev::after{bottom:12%;width:5px;height:5px}
+
+/* tempo: ocupa o bloco todo */
+#qe .tempo{gap:16px;justify-content:space-between}
+#qe .tempo-top{gap:22px;flex:1 1 auto}
+#qe .tempo-ico{font-size:clamp(64px,13vh,120px)}
+#qe .tempo-temp{font-size:clamp(68px,14vh,132px)}
+#qe .tempo-desc{font-size:20px}
+#qe .tempo-loc{font-size:14.5px;margin-top:3px}
+#qe .tempo-dados div{padding:12px 14px;font-size:12.5px;border-radius:16px}
+#qe .tempo-dados b{font-size:20px}
+#qe .horas{gap:8px}
+#qe .horas div{padding:12px 0;font-size:13px;border-radius:16px}
+#qe .horas div b{font-size:18px}
+#qe .horas div span{font-size:26px}
+#qe .horas small{font-size:12px}
+#qe .dias{gap:8px}
+#qe .dias div{flex-direction:column;padding:12px 8px;font-size:13.5px;border-radius:16px}
+#qe .dias div span:nth-child(2){font-size:24px;line-height:1.2}
+
+/* agenda e resumo do dia, juntos */
+#s-dia .agenda{flex:0 1 auto;height:auto;max-height:40%}
+#s-dia .ag-lista{flex:0 1 auto;position:relative}
+#s-dia .agenda .carregando,#s-dia .senha,#s-dia .config{height:auto;padding:12px 0}
+#s-dia .resumo{flex:1 1 0;height:auto;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);overflow:hidden}
+#s-dia .res-data{display:flex;justify-content:space-between;gap:10px}
+#s-dia .res-data b{color:var(--dourado);font-weight:700}
+
+/* luz e protocolos: sol em cima, protocolo embaixo */
+#qe .luz{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:28px}
+#qe .luz-sol svg,#qe .luz-horas{max-width:min(380px,48vh)}
+#qe .luz-horas,#qe .luz-info,#qe .luz-uv{font-size:14.5px}
+#qe .luz-txt{gap:10px}
+#qe .luz-txt h3{font-size:clamp(22px,2.2vw,32px)}
+#qe .luz-p{font-size:16px}
+#qe .luz-dica{font-size:16px;line-height:1.55}
+#qe .luz-prox{font-size:13.5px}
+
+/* inspiração e novidades no bloco da direita */
+#qd .insp{gap:20px;padding:0 clamp(6px,4cqw,48px)}
+#qd .insp blockquote{font-size:clamp(22px,4.2cqw,42px);padding-left:22px}
+#qd .insp blockquote.ideia{font-size:clamp(19px,3.2cqw,32px)}
+#qd .insp h3{font-size:clamp(22px,3.6cqw,36px)}
+#qd .insp p{font-size:clamp(16px,2.2cqw,20px)}
+#qd .insp .tipo{font-size:12.5px}
+#qd .insp .autor{font-size:16px}
+#qd .nov{gap:12px}
+#qd .nov-it{flex:1 1 0;max-height:150px;align-items:center;gap:18px;padding:12px 20px;border-radius:20px}
+#qd .nov-it .ico{font-size:32px}
+#qd .nov-it .tx{gap:4px}
+#qd .nov-it small{font-size:13px}
+#qd .nov-it strong{font-size:clamp(16px,2.2cqw,20px)}
+#qd .nov-it .sub{font-size:13.5px}
+
+@media (max-width:520px){
+  #qe .cal-hoje{column-gap:14px}
+  #qe .sem-mosaico{grid-template-columns:repeat(14,1fr)}
+  #qe .tempo-top{gap:14px}
+  #qe .tempo-ico{font-size:52px}
+  #qe .tempo-temp{font-size:60px}
+  #qe .tempo-desc{font-size:16px}
+  #qd .nov-it{padding:12px 14px;gap:12px}
+  #qd .nov-it .ico{font-size:24px}
+}
+/* telas baixas (notebooks) */
+@media (max-height:820px) and (min-width:861px){
+  .hom-cab h3{font-size:17px}
+  #qe .cal{gap:12px}
+  #qe .cal-hoje{padding-bottom:12px}
+  #qe .sem-mosaico{max-width:220px}
+  #qe .tempo{gap:10px}
+  #qe .tempo-dados div,#qe .horas div,#qe .dias div{padding-top:8px;padding-bottom:8px}
+  #qe .luz{gap:16px}
+}
+@media (min-width:861px) and (max-width:1400px){ .abas button{padding:6px 9px;font-size:12px} .cab .link-ext{font-size:11.5px} .ag-dia b{font-size:17px} }

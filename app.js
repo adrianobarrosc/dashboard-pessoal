@@ -6,6 +6,7 @@ const SESSAO = PAGES + '/Sessao/';
 const NOTICIAS = PAGES + '/Noticias/';
 const HOMILIA = PAGES + '/Homilia/';
 const NOME = 'Adriano';
+const QD = { not: 0, insp: 1, hom: 2, ent: 3, nov: 4 };   // abas do bloco da direita
 const RECIFE = { lat: -8.0539, lon: -34.8811, nome: 'Recife' };
 
 const $ = s => document.querySelector(s);
@@ -112,6 +113,8 @@ class Giro {
     this.i = (i + this.slides.length) % this.slides.length;
     this.slides.forEach((s, k) => { s.classList.toggle('on', k === this.i); s.inert = k !== this.i; });
     this.abas.forEach((b, k) => b.classList.toggle('on', k === this.i));
+    const aba = this.abas[this.i], faixa = aba?.parentElement;     // em telas estreitas, a faixa de abas rola até a ativa
+    if (faixa) faixa.scrollLeft = aba.offsetLeft - (faixa.clientWidth - aba.offsetWidth) / 2;
     this.aoMostrar?.(this.i);
     this.agendar();
   }
@@ -140,7 +143,7 @@ function relogio() {
 }
 
 /* =========================================================
-   Q1 · Calendário
+   Bloco da esquerda · Calendário
    ========================================================= */
 function pascoa(a) {
   const b = a % 19, c = Math.floor(a / 100), d = a % 100, e = Math.floor(c / 4), f = c % 4, g = Math.floor((c + 8) / 25),
@@ -225,7 +228,7 @@ function proximoFeriado(hoje, fer) {
 }
 
 /* =========================================================
-   Q1 · Previsão do tempo (Open-Meteo)
+   Bloco da esquerda · Previsão do tempo (Open-Meteo)
    ========================================================= */
 const WMO = {
   0: ['Céu limpo', '☀️', '🌙'], 1: ['Predomínio de sol', '🌤️', '🌙'], 2: ['Parcialmente nublado', '⛅', '☁️'], 3: ['Nublado', '☁️', '☁️'],
@@ -305,7 +308,7 @@ async function carregarTempo() {
 }
 
 /* =========================================================
-   Q1 · Luz e protocolos: sol do dia + o protocolo da hora,
+   Bloco da esquerda · Luz e protocolos: sol do dia + o protocolo da hora,
    com sugestões de como encaixá-lo na rotina (sem checklist)
    ========================================================= */
 let tempoDia = null;                       // previsão já buscada pelo card do tempo
@@ -456,7 +459,7 @@ function renderLuz() {
 setInterval(renderLuz, 60e3);
 
 /* =========================================================
-   Q2 · Agenda do dia (arquivo cifrado gerado pela automação)
+   Bloco da esquerda · Agenda do dia (arquivo cifrado gerado pela automação)
    ========================================================= */
 const b64 = { de: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), para: u => btoa(String.fromCharCode(...new Uint8Array(u))) };
 let agendaCifrada = null, agenda = null;
@@ -573,11 +576,13 @@ function renderAgenda() {
       <button id="ag-sair" title="Esquecer a senha neste aparelho">bloquear</button></div>`;
   $('#ag-sair').onclick = () => { ls.del('dash-agenda-chave'); agenda = null; diasComEvento = new Set(); renderCal(); pedirSenha(); carregarResumo(); };
   const a = $('#agenda .ev.agora') || $('#agenda .ev:not(.passado)');
-  if (a) a.scrollIntoView({ block: 'nearest' });
+  const lista = $('#agenda .ag-lista');
+  if (a && lista) lista.scrollTop = Math.max(0, a.offsetTop - lista.offsetTop - lista.clientHeight / 3);
+  if (ultimoResumo) renderResumo(ultimoResumo);            // o resumo ocupa o que sobra abaixo da agenda
 }
 
 /* =========================================================
-   Q2 · Resumo do dia (página "Manhã de…" do Claude, publicada cifrada)
+   Bloco da esquerda · Resumo do dia (página "Manhã de…" do Claude, publicada cifrada)
    ========================================================= */
 let resumoCifrado = null;
 async function carregarResumo() {
@@ -593,9 +598,9 @@ async function carregarResumo() {
     if (!resumoCifrado) { el.innerHTML = `<div class="carregando erro">Resumo indisponível (${esc(e.message)}).</div>`; return; }
   }
   const chave = await chaveGuardada(resumoCifrado).catch(() => null);
-  if (!chave) { el.innerHTML = '<div class="carregando">🔒 Digite a senha na aba Agenda para abrir o resumo.</div>'; return; }
+  if (!chave) { el.innerHTML = '<div class="carregando">🔒 Digite a senha da agenda, acima, para abrir o resumo.</div>'; return; }
   try { renderResumo(await decifrar(resumoCifrado, chave)); }
-  catch { el.innerHTML = '<div class="carregando">🔒 Digite a senha na aba Agenda para abrir o resumo.</div>'; }
+  catch { el.innerHTML = '<div class="carregando">🔒 Digite a senha da agenda, acima, para abrir o resumo.</div>'; }
 }
 let ultimoResumo = null;
 function renderResumo(r) {
@@ -604,7 +609,8 @@ function renderResumo(r) {
   const ehHoje = r.data === chaveDia(new Date());
   const item = x => `<${x.link ? `a href="${esc(x.link)}" target="_blank" rel="noopener"` : 'div'} class="res-it"><b>${esc(x.titulo)}</b>${x.texto ? `<span>${esc(x.texto)}</span>` : ''}</${x.link ? 'a' : 'div'}>`;
   el.innerHTML = `
-    <div class="res-data">${esc(r.data_extenso || r.data)}${ehHoje ? '' : ' · último resumo disponível'}</div>
+    <div class="res-data"><span><b>Resumo do dia</b> · ${esc(r.data_extenso || r.data)}${ehHoje ? '' : ' · último resumo disponível'}</span>
+      <a class="link-ext" href="${esc(r.fonte_url || 'https://claude.ai/')}" target="_blank" rel="noopener">Abrir resumo ↗</a></div>
     <h3 class="res-tit">${esc(r.titulo)}</h3>
     ${(r.faixas || []).length ? `<div class="res-faixas">${r.faixas.map(f => `<div><b>${esc(f.hora)}</b><p>${esc(f.texto)}</p></div>`).join('')}</div>` : ''}
     <div class="res-listas">
@@ -612,8 +618,6 @@ function renderResumo(r) {
       ${(r.resolvido || []).length ? `<h4 class="ok">Resolvido</h4><div class="res-ok">${r.resolvido.map(x => x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" title="${esc(x.texto || '')}">✓ ${esc(x.titulo)}</a>` : `<span title="${esc(x.texto || '')}">✓ ${esc(x.titulo)}</span>`).join('')}</div>` : ''}
     </div>`;
   compactarResumo(el);
-  if (r.fonte_url) Q2_LINKS[1] = [r.fonte_url, 'Abrir resumo ↗'];
-  if (q2?.i === 1) $('#q2-link').href = Q2_LINKS[1][0];
   encaixar(el);
 }
 // Escolhe a versão mais completa do resumo que cabe no card (sem cortar itens pela metade)
@@ -649,10 +653,9 @@ function compactarResumo(el) {
   if (!aviso.textContent) aviso.remove();
 }
 const INSP_URL = 'https://adrianobarrosc.github.io/Inspiracao/';
-const Q2_LINKS = [['https://calendar.google.com/calendar/r/day', 'Abrir agenda ↗'], ['https://claude.ai/', 'Abrir resumo ↗'], [INSP_URL, 'Abrir Inspiração ↗'], ['', '']];
 
 /* =========================================================
-   Q2 · Inspiração: alterna citação e dica (produtividade → tecnologia → saúde);
+   Bloco da direita · Inspiração: alterna citação e dica (produtividade → tecnologia → saúde);
    o conteúdo de cada tipo muda a cada hora
    ========================================================= */
 let inspiracao = null;
@@ -724,7 +727,7 @@ function avisoChuva() {
 setInterval(avisoChuva, 10 * 60e3);
 
 /* =========================================================
-   Quadrante grande · Entretenimento (recém-adicionados da Sessão)
+   Bloco da direita · Entretenimento (recém-adicionados da Sessão)
    ========================================================= */
 const KIND = { filmes: 'Filme', streaming: 'Série', leitura: 'Leitura', games: 'Jogo' };
 const ICO = { filmes: '🎬', streaming: '📺', leitura: '📚', games: '🎮' };
@@ -761,7 +764,7 @@ async function carregarSessao() {
     ss.itens = grupos.flatMap(g => g.map((it, k) => ({ it, pos: (k + 0.5) / g.length })))
       .sort((a, b) => a.pos - b.pos).map(x => x.it);
     $('#ss-barras').innerHTML = ss.itens.map(() => '<i><b></b></i>').join('');
-    mostrarSessao(qd?.i === 2 ? ss.i : 0, qd?.i !== 2);
+    mostrarSessao(qd?.i === QD.ent ? ss.i : 0, qd?.i !== QD.ent);
   } catch (e) {
     $('#ss-palco').innerHTML = `<div class="carregando erro">Não foi possível ler a Sessão (${esc(e.message)}).</div>`;
   }
@@ -805,7 +808,7 @@ function mostrarSessao(i, semTimer) {
   f.appendChild(camada); requestAnimationFrame(() => camada.classList.add('on'));
   [...f.children].slice(0, -1).forEach(v => { v.classList.remove('on'); setTimeout(() => v.remove(), 1100); });
   const prox = ss.itens[(ss.i + 1) % n]; if (prox && capa(prox, 'w780')) { new Image().src = capa(prox, 'w780'); }
-  const roda = !ss.pausado && !semTimer && !document.hidden && qd?.i === 2;
+  const roda = !ss.pausado && !semTimer && !document.hidden && qd?.i === QD.ent;
   [...$('#ss-barras').children].forEach((b, k) => {
     b.classList.toggle('feita', k < ss.i);
     const x = b.firstChild; x.style.transition = 'none'; x.style.width = '0';
@@ -817,108 +820,7 @@ function mostrarSessao(i, semTimer) {
 $('#ss-ant').onclick = () => mostrarSessao(ss.i - 1);
 $('#ss-prox').onclick = () => mostrarSessao(ss.i + 1);
 $('#ss-pau').onclick = () => { ss.pausado = !ss.pausado; $('#ss-pau').textContent = ss.pausado ? '▶' : '❚❚'; mostrarSessao(ss.i); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ss.itens.length && qd?.i === 2) mostrarSessao(ss.i); });
-
-/* =========================================================
-   Quadrante grande · Vídeos (canais em que você é inscrito no YouTube)
-   Novidades das últimas 24 h; o resto são sugestões aleatórias, com os
-   canais que você mais assiste aparecendo mais vezes. Um vídeo por canal.
-   ========================================================= */
-const vd = { itens: [], i: 0, t: null, player: null, tocando: false };
-const VID_N = 6, VID_DUR = 10000;
-async function carregarVideos() {
-  if (vd.tocando) return;                                   // não troca a lista no meio de um vídeo
-  try {
-    const r = await fetch('data/videos.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) throw new Error(r.status === 404 ? 'a lista de vídeos ainda não foi gerada' : 'HTTP ' + r.status);
-    const { videos } = await r.json();
-    const limiteNovo = Date.now() - 864e5, usados = new Set(), lista = [];
-    // 1) novidades das últimas 24 h, priorizando os canais mais assistidos
-    for (const v of videos.filter(v => Date.parse(v.data) >= limiteNovo).sort((a, b) => b.prioridade - a.prioridade || b.data.localeCompare(a.data))) {
-      if (lista.length >= VID_N) break; if (usados.has(v.canalId)) continue; usados.add(v.canalId); lista.push({ ...v, novo: true });
-    }
-    // 2) sugestões aleatórias com peso (canal muito assistido = mais chance)
-    let pool = videos.filter(v => !usados.has(v.canalId) && Date.parse(v.data) < limiteNovo);
-    while (lista.length < VID_N && pool.length) {
-      const total = pool.reduce((s, v) => s + v.prioridade ** 2, 0); let x = Math.random() * total, k = 0;
-      for (; k < pool.length - 1; k++) { x -= pool[k].prioridade ** 2; if (x <= 0) break; }
-      const v = pool[k]; lista.push(v); usados.add(v.canalId); pool = pool.filter(p => p.canalId !== v.canalId);
-    }
-    vd.itens = lista; vd.i = 0;
-    $('#vid-barras').innerHTML = lista.map(() => '<i><b></b></i>').join('');
-    mostrarVideo(0, qd?.i !== 3);
-  } catch (e) {
-    $('#vid-palco').innerHTML = `<div class="carregando">Vídeos indisponíveis: ${esc(e.message)}.</div>`;
-  }
-}
-function slideVideo(v) {
-  return `<div class="vid">
-    <button class="vid-capa" style="background-image:url('https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg')" aria-label="Assistir ${esc(v.titulo)}">
-      <span class="vid-play">▶</span></button>
-    <div class="info">
-      <span class="tipo">▶ ${esc(v.canal)} · ${v.novo ? 'novo · ' : ''}${esc(quando(v.data))}</span>
-      <h2>${esc(v.titulo)}</h2>
-      ${v.views ? `<div class="meta">${v.views.toLocaleString('pt-BR')} visualizações</div>` : ''}
-      ${v.descricao ? `<p class="sin" data-fit>${esc(v.descricao)}</p>` : ''}
-      <a class="link-ext" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">Abrir no YouTube ↗</a>
-    </div></div>`;
-}
-function pararPlayer() { try { vd.player?.destroy(); } catch {} vd.player = null; vd.tocando = false; }
-function mostrarVideo(i, semTimer) {
-  const n = vd.itens.length; if (!n) return;
-  if (vd.tocando) return;                                   // vídeo tocando: fica nele
-  pararPlayer();
-  vd.i = (i + n) % n;
-  const v = vd.itens[vd.i], palco = $('#vid-palco');
-  const novo = document.createElement('div'); novo.className = 'ss-slide'; novo.innerHTML = slideVideo(v);
-  palco.querySelector('.carregando')?.remove(); palco.appendChild(novo);
-  encaixar(novo);
-  requestAnimationFrame(() => requestAnimationFrame(() => novo.classList.add('on')));
-  [...palco.children].slice(0, -1).forEach(x => { x.classList.remove('on'); setTimeout(() => x.remove(), 700); });
-  novo.querySelector('.vid-capa').onclick = e => tocarVideo(e.currentTarget, v.id);
-  // fundo desfocado com a miniatura, como no Entretenimento
-  const f = $('#ss-fundo'), camada = document.createElement('div');
-  camada.style.backgroundImage = `url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')`;
-  f.appendChild(camada); requestAnimationFrame(() => camada.classList.add('on'));
-  [...f.children].slice(0, -1).forEach(x => { x.classList.remove('on'); setTimeout(() => x.remove(), 1100); });
-  const roda = !semTimer && !document.hidden && qd?.i === 3;
-  [...$('#vid-barras').children].forEach((b, k) => {
-    b.classList.toggle('feita', k < vd.i);
-    const x = b.firstChild; x.style.transition = 'none'; x.style.width = '0';
-    if (k === vd.i && roda) { void x.offsetWidth; x.style.transition = `width ${VID_DUR}ms linear`; x.style.width = '100%'; }
-  });
-  clearTimeout(vd.t);
-  if (roda) vd.t = setTimeout(() => mostrarVideo(vd.i + 1), VID_DUR);
-}
-// player do YouTube (versão sem cookies), carregado só quando você clica para assistir
-let ytPronto = null;
-function carregarYT() {
-  if (ytPronto) return ytPronto;
-  ytPronto = new Promise(res => { window.onYouTubeIframeAPIReady = () => res(window.YT); });
-  const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; sc.async = true; document.head.appendChild(sc);
-  return ytPronto;
-}
-async function tocarVideo(capa, id) {
-  clearTimeout(vd.t);
-  [...$('#vid-barras').children].forEach(b => { const x = b.firstChild; x.style.transition = 'none'; });
-  const YT = await carregarYT();
-  const alvo = document.createElement('div'); capa.replaceWith(alvo); alvo.className = 'vid-capa';
-  vd.player = new YT.Player(alvo, {
-    host: 'https://www.youtube-nocookie.com', videoId: id, width: '100%', height: '100%',
-    playerVars: { autoplay: 1, rel: 0, playsinline: 1, modestbranding: 1 },
-    events: {
-      onStateChange: e => {
-        if (e.data === 1) { vd.tocando = true; Som.tocou('video'); }
-        else if (e.data === 2) { vd.tocando = false; Som.pausou('video'); }
-        else if (e.data === 0) { vd.tocando = false; Som.terminou('video'); }
-      },
-    },
-  });
-  Som.registrar('video', () => { try { vd.player?.pauseVideo(); } catch {} });
-}
-$('#vid-ant').onclick = () => { vd.tocando = false; mostrarVideo(vd.i - 1); };
-$('#vid-prox').onclick = () => { vd.tocando = false; mostrarVideo(vd.i + 1); };
-
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ss.itens.length && qd?.i === QD.ent) mostrarSessao(ss.i); });
 
 /* =========================================================
    Áudio: um só toca por vez. Enquanto toca, o sub-quadrante não muda;
@@ -930,12 +832,12 @@ const Som = {
   registrar(id, pausar) { this.fontes.set(id, pausar); },
   tocou(id) {
     for (const [k, pausar] of this.fontes) if (k !== id) { try { pausar(); } catch {} }
-    clearTimeout(this.espera); this.ativa = id; this.travar(true, '⏸ Alternância pausada enquanto o áudio toca');
+    clearTimeout(this.espera); this.ativa = id; this.travar(true, '⏸ Pausado: áudio tocando');
   },
   pausou(id) {
     if (this.ativa !== id) return;
     clearTimeout(this.espera);
-    this.travar(true, '⏸ Áudio pausado · a alternância volta em 15 s');
+    this.travar(true, '⏸ Volta a alternar em 15 s');
     this.espera = setTimeout(() => { if (this.ativa === id) { this.ativa = null; this.travar(false); } }, ESPERA_PAUSA);
   },
   terminou(id) {
@@ -1023,7 +925,7 @@ function carregarSpotify() {
 }
 
 /* =========================================================
-   Quadrante grande · Notícias (Inoreader: 3 mais recentes de cada pasta)
+   Bloco da direita · Notícias (Inoreader: 3 mais recentes de cada pasta)
    ========================================================= */
 const NT_DUR = 10000;
 const nt = { itens: [], pastas: [], i: 0, t: null };
@@ -1074,7 +976,7 @@ async function carregarFeeds() {
     im.src = src;
   });
   encaixar($('#not-giro'));
-  mostrarNoticia(qd?.i === 0 ? Math.min(nt.i, nt.itens.length - 1) : 0, qd?.i !== 0);
+  mostrarNoticia(qd?.i === QD.not ? Math.min(nt.i, nt.itens.length - 1) : 0, qd?.i !== QD.not);
 }
 // desfaz entidades HTML que escaparam dos feeds (ex.: &aacute;)
 function desentidade(t) {
@@ -1090,9 +992,9 @@ function mostrarNoticia(i, semTimer) {
   document.querySelectorAll('#not-pontos i').forEach((el, k) => el.classList.toggle('on', k === nt.i));
   document.querySelectorAll('#pastas span').forEach((el, k) => el.classList.toggle('on', k === nt.itens[nt.i].pi));
   clearTimeout(nt.t);
-  if (!semTimer && !document.hidden && qd?.i === 0) nt.t = setTimeout(() => mostrarNoticia(nt.i + 1), NT_DUR);
+  if (!semTimer && !document.hidden && qd?.i === QD.not) nt.t = setTimeout(() => mostrarNoticia(nt.i + 1), NT_DUR);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && qd?.i === 0) mostrarNoticia(nt.i); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && qd?.i === QD.not) mostrarNoticia(nt.i); });
 
 /* podcast do dia (página Notícias) */
 let podAtual = null;
@@ -1107,7 +1009,7 @@ async function carregarPodcastDia() {
 }
 
 /* =========================================================
-   Quadrante grande · Homilia
+   Bloco da direita · Homilia
    ========================================================= */
 const MISTERIOS = {"gozosos": {"nome": "Mistérios Gozosos", "t": ["A anunciação do Anjo Gabriel a Maria", "A visita de Maria a sua prima Isabel", "O nascimento de Jesus em Belém", "A apresentação de Jesus no Templo", "A perda e o encontro de Jesus no Templo"]}, "luminosos": {"nome": "Mistérios Luminosos", "t": ["O batismo de Jesus no rio Jordão", "A autorrevelação de Jesus nas bodas de Caná", "O anúncio do Reino de Deus e o convite à conversão", "A transfiguração de Jesus no monte Tabor", "A instituição da Eucaristia"]}, "dolorosos": {"nome": "Mistérios Dolorosos", "t": ["A agonia de Jesus no Horto das Oliveiras", "A flagelação de Jesus", "A coroação de espinhos", "Jesus carrega a cruz até o Calvário", "A crucifixão e morte de Jesus"]}, "gloriosos": {"nome": "Mistérios Gloriosos", "t": ["A ressurreição de Jesus", "A ascensão de Jesus ao céu", "A vinda do Espírito Santo sobre Maria e os Apóstolos", "A assunção de Maria ao céu", "A coroação de Maria como Rainha do céu e da terra"]}};
 const TERCO_DIA = ['gloriosos', 'gozosos', 'dolorosos', 'gloriosos', 'luminosos', 'dolorosos', 'gozosos'];   // domingo a sábado, como na página do Terço
@@ -1153,8 +1055,8 @@ addEventListener('resize', () => setTimeout(ajustarPodcasts, 160));
 
 /* =========================================================
    Novidades das minhas páginas (Sessão, Notícias, Homilia, Inspiração, Dados & Esportes)
-   Cada página publica um JSON; quando algo novo sai, aparece na aba "Novidades" do Q2,
-   ganha um ponto no atalho do topo e o Q2 pula para essa aba uma vez.
+   Cada página publica um JSON; quando algo novo sai, aparece na aba "Novidades",
+   ganha um ponto no atalho do topo e o bloco da direita pula para essa aba uma vez.
    ========================================================= */
 const TIPO_SESSAO = { filmes: 'filme', streaming: 'série', leitura: 'livro', games: 'jogo' };
 const NOV = [
@@ -1216,8 +1118,8 @@ function novChegou() {
   }
   novPrimeira = false;
   renderNovidades();
-  // algo novo acabou de sair: o Q2 mostra a aba Novidades (sem atropelar áudio tocando)
-  if (chegou && !Som.ativa && q2 && q2.i !== 3) q2.ir(3);
+  // algo novo acabou de sair: o bloco da direita mostra a aba Novidades (sem atropelar áudio tocando)
+  if (chegou && !Som.ativa && qd && qd.i !== QD.nov) qd.ir(QD.nov);
 }
 function renderNovidades() {
   const lista = NOV.filter(p => novEstado[p.id]?.titulo)
@@ -1252,25 +1154,20 @@ document.addEventListener('click', ev => {
 /* =========================================================
    Início
    ========================================================= */
-const q1 = new Giro($('#q1'), i => {
-  $('#q1-rot').textContent = ['Hoje', 'Previsão do tempo', 'Luz e protocolos'][i];
-  if (i === 2) renderLuz();
+const qe = new Giro($('#qe'), i => {
+  $('#qe-link').hidden = i !== 2;
+  if (i === 2 && ultimoResumo) renderResumo(ultimoResumo);
+  if (i === 3) renderLuz();
 });
-const q2 = new Giro($('#q2'), i => {
-  $('#q2-link').href = Q2_LINKS[i][0]; $('#q2-link').textContent = Q2_LINKS[i][1];
-  if (i === 1 && ultimoResumo) renderResumo(ultimoResumo);
-  if (i === 2) mostrarInspiracao();
-  if (i === 3) requestAnimationFrame(ajustarNov);
-  $('#q2-link').hidden = !Q2_LINKS[i][0];
-  requestAnimationFrame(() => encaixar($('#q2')));
-});
-const LINKS = [['https://www.inoreader.com/', 'Abrir Inoreader ↗'], [HOMILIA, 'Abrir a Homilia ↗'], [SESSAO, 'Abrir a Sessão ↗'], ['https://www.youtube.com/feed/subscriptions', 'Abrir o YouTube ↗']];
+const LINKS = [['https://www.inoreader.com/', 'Abrir Inoreader ↗'], [INSP_URL, 'Abrir Inspiração ↗'], [HOMILIA, 'Abrir a Homilia ↗'], [SESSAO, 'Abrir a Sessão ↗'], null];
 const qd = new Giro($('#qd'), i => {
-  $('#qd').classList.toggle('ent', i === 2 || i === 3);
-  $('#qd-link').href = LINKS[i][0]; $('#qd-link').textContent = LINKS[i][1];
-  i === 0 ? mostrarNoticia(0) : clearTimeout(nt.t);
-  i === 2 ? mostrarSessao(0) : clearTimeout(ss.t);
-  if (i === 3) mostrarVideo(vd.tocando ? vd.i : 0); else { clearTimeout(vd.t); if (!vd.tocando) pararPlayer(); }
+  $('#qd').classList.toggle('ent', i === QD.ent);
+  $('#qd-link').hidden = !LINKS[i];
+  if (LINKS[i]) [$('#qd-link').href, $('#qd-link').textContent] = LINKS[i];
+  i === QD.not ? mostrarNoticia(0) : clearTimeout(nt.t);
+  i === QD.ent ? mostrarSessao(0) : clearTimeout(ss.t);
+  if (i === QD.insp) mostrarInspiracao();
+  if (i === QD.nov) requestAnimationFrame(ajustarNov);
   requestAnimationFrame(() => encaixar($('#qd')));
 });
 
@@ -1278,7 +1175,7 @@ relogio(); setInterval(relogio, 1000);
 ajustarPodcasts();
 renderCal(); renderLuz();
 carregarTempo();
-carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarVideos(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify(); carregarNovidades();
+carregarAgenda(); carregarResumo(); carregarInspiracao(); carregarSessao(); carregarFeeds(); carregarPodcastDia(); carregarHomilia(); carregarSpotify(); carregarNovidades();
 
 let diaAtual = chaveDia(new Date());
 setInterval(() => {
@@ -1289,7 +1186,6 @@ setInterval(() => {
 setInterval(carregarTempo, 20 * 60e3);
 setInterval(carregarAgenda, 10 * 60e3);
 setInterval(carregarResumo, 15 * 60e3);
-setInterval(carregarVideos, 60 * 60e3);
 setInterval(carregarFeeds, 5 * 60e3);
 setInterval(carregarNovidades, 5 * 60e3);
 setInterval(carregarSessao, 15 * 60e3);

@@ -42,51 +42,38 @@
 </header>
 
 <main class="grade">
-  <!-- Q1: calendário / tempo / rede -->
-  <section class="card vidro" id="q1" aria-label="Calendário, tempo e rede">
+  <!-- Bloco da esquerda: Calendário / Tempo / Agenda e resumo / Luz e protocolos -->
+  <section class="card vidro" id="qe" aria-label="Calendário, tempo, agenda e resumo do dia, luz e protocolos">
     <div class="cab">
-      <span class="rot" id="q1-rot">Hoje</span>
       <div class="abas" role="tablist">
         <button data-i="0" class="on">Calendário<span class="prog"><i></i></span></button>
         <button data-i="1">Tempo<span class="prog"><i></i></span></button>
-        <button data-i="2">Luz e protocolos<span class="prog"><i></i></span></button>
+        <button data-i="2">Agenda e resumo<span class="prog"><i></i></span></button>
+        <button data-i="3">Luz e protocolos<span class="prog"><i></i></span></button>
       </div>
+      <a class="link-ext" id="qe-link" href="https://calendar.google.com/calendar/r/day" target="_blank" rel="noopener" hidden>Abrir agenda ↗</a>
     </div>
     <div class="palco">
-      <div class="slide on" data-dur="60000" id="s-cal"><div class="carregando">…</div></div>
-      <div class="slide" data-dur="60000" id="s-tempo"><div class="carregando">Buscando a previsão…</div></div>
+      <div class="slide on" data-dur="120000" id="s-cal"><div class="carregando">…</div></div>
+      <div class="slide" data-dur="120000" id="s-tempo"><div class="carregando">Buscando a previsão…</div></div>
+      <div class="slide" data-dur="60000" id="s-dia">
+        <div class="agenda" id="agenda"><div class="carregando">Carregando a agenda…</div></div>
+        <div class="resumo" id="resumo"><div class="carregando">Carregando o resumo…</div></div>
+      </div>
       <div class="slide" data-dur="30000" id="s-luz"><div class="carregando">…</div></div>
     </div>
   </section>
 
-  <!-- Q2: agenda do dia / resumo do dia -->
-  <section class="card vidro" id="q2" aria-label="Agenda e resumo do dia">
-    <div class="cab">
-      <div class="abas" role="tablist">
-        <button data-i="0" class="on">Agenda<span class="prog"><i></i></span></button>
-        <button data-i="1">Resumo do dia<span class="prog"><i></i></span></button>
-        <button data-i="2">Inspiração<span class="prog"><i></i></span></button>
-        <button data-i="3" id="aba-nov">Novidades<b class="cont" id="nov-cont" hidden></b><span class="prog"><i></i></span></button>
-      </div>
-      <a class="link-ext" id="q2-link" href="https://calendar.google.com/calendar/r/day" target="_blank" rel="noopener">Abrir agenda ↗</a>
-    </div>
-    <div class="palco">
-      <div class="slide on" data-dur="30000"><div class="agenda" id="agenda"><div class="carregando">Carregando a agenda…</div></div></div>
-      <div class="slide" data-dur="30000"><div class="resumo" id="resumo"><div class="carregando">Carregando o resumo…</div></div></div>
-      <div class="slide" data-dur="30000"><div class="insp" id="insp"><div class="carregando">…</div></div></div>
-      <div class="slide" data-dur="30000"><div class="nov" id="nov"><div class="carregando">Carregando as novidades…</div></div></div>
-    </div>
-  </section>
-
-  <!-- Quadrante grande à direita: Notícias / Homilia / Entretenimento -->
-  <section class="card vidro" id="qd" aria-label="Notícias, Homilia e Entretenimento">
+  <!-- Bloco da direita: Notícias / Inspiração / Homilia / Entretenimento / Novidades -->
+  <section class="card vidro" id="qd" aria-label="Notícias, Inspiração, Homilia, Entretenimento e Novidades">
     <div class="sessao-fundo" id="ss-fundo"></div>
     <div class="cab">
       <div class="abas" role="tablist">
         <button data-i="0" class="on">Notícias<span class="prog"><i></i></span></button>
-        <button data-i="1">Homilia<span class="prog"><i></i></span></button>
-        <button data-i="2">Entretenimento<span class="prog"><i></i></span></button>
-        <button data-i="3">Vídeos<span class="prog"><i></i></span></button>
+        <button data-i="1">Inspiração<span class="prog"><i></i></span></button>
+        <button data-i="2">Homilia<span class="prog"><i></i></span></button>
+        <button data-i="3">Entretenimento<span class="prog"><i></i></span></button>
+        <button data-i="4" id="aba-nov">Novidades<b class="cont" id="nov-cont" hidden></b><span class="prog"><i></i></span></button>
       </div>
       <div class="cab-dir">
         <span class="trava" id="trava"><span id="trava-txt">⏸ Alternância pausada</span> <button id="retomar">retomar</button></span>
@@ -107,6 +94,7 @@
           </div>
         </div>
       </div>
+      <div class="slide" data-dur="30000" id="s-insp"><div class="insp" id="insp"><div class="carregando">…</div></div></div>
       <div class="slide" data-dur="20000" id="s-hom"><div class="carregando">Carregando a liturgia…</div></div>
       <div class="slide" data-dur="140000" id="s-ent">
         <div class="ent-palco" id="ss-palco"><div class="carregando">Carregando o catálogo…</div></div>
@@ -119,16 +107,7 @@
           </div>
         </div>
       </div>
-      <div class="slide" data-dur="60000" id="s-vid">
-        <div class="ent-palco" id="vid-palco"><div class="carregando">Carregando os vídeos…</div></div>
-        <div class="ss-nav">
-          <div class="barras" id="vid-barras"></div>
-          <div class="setas">
-            <button class="botao" id="vid-ant" aria-label="Anterior">‹</button>
-            <button class="botao" id="vid-prox" aria-label="Próximo">›</button>
-          </div>
-        </div>
-      </div>
+      <div class="slide" data-dur="30000" id="s-nov"><div class="nov" id="nov"><div class="carregando">Carregando as novidades…</div></div></div>
     </div>
   </section>
 </main>
